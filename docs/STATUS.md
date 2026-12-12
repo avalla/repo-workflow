@@ -17,6 +17,9 @@ passed and its findings were fixed and checked locally without a further round. 
 parallel tasks through direct-merge; `pr` and `pr-auto-merge` were not exercised, so the pilot item stays open (15/16).
 Native execution of the generated agents is not qualified.
 
+README "How agents use the workflow" adds Mermaid diagrams (task flow, orchestrated sequence, ledger stages, integration
+modes) derived from the existing procedures; documentation only, no behavior change. Not independently reviewed.
+
 ## Earlier milestones
 
 Bun/TypeScript CLI and Ink wizard, strict composition, reviewed install/update/migrate/uninstall and journaled recovery

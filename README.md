@@ -208,6 +208,97 @@ The wizard asks how agents deliver, and the answers become configuration:
 - `execution.nativeEntryPoints`: adds worker/reviewer subagents for `claude-code` (plus a `/repo-workflow-deliver`
   command) and project-scoped custom agents for `codex`.
 
+### How agents use the workflow
+
+Every session starts from repository files, picks a task route and ends with persisted evidence. The execution mode only
+changes who implements; review, integration and handoff stay the same.
+
+```mermaid
+flowchart TD
+    Owner([Owner request]) --> Read["Read AGENTS.md → STATUS → REPO_GRAPH<br/>core/WORKFLOWS.md task route"]
+    Read --> Mode{execution.mode}
+    Mode -->|single-agent| Slice["deliver-slice<br/>one agent implements the slice"]
+    Mode -->|orchestrated| Orch["orchestrate-delivery<br/>principal plans, workers implement"]
+    Slice --> Review["review-change<br/>independent context"]
+    Orch --> Review
+    Review -->|findings| Fix["Fix and re-review<br/>≤ maxReviewIterations"]
+    Fix --> Review
+    Review -->|PASS| Ext{"review.external.policy"}
+    Ext -->|required / optional| Codex["external-review<br/>e.g. codex review"]
+    Ext -->|disabled| Integrate
+    Codex -->|findings| Fix
+    Codex -->|PASS or optional NOT RUN| Integrate["integrate-delivery<br/>one candidate at a time"]
+    Integrate --> Handoff["handoff<br/>STATUS, roadmap, session report"]
+    Fix -.->|limit reached| Blocked([blocked: escalate to owner])
+```
+
+In orchestrated mode the principal owns the ledger, scope and integration. Workers only implement inside their worktree;
+reviewers come from contexts that authored neither the task nor its integration.
+
+```mermaid
+sequenceDiagram
+    actor Owner
+    participant P as Principal agent
+    participant L as Task ledger
+    participant W as Workers (≤ maxParallel)
+    participant R as Independent reviewer
+    participant X as External reviewer
+    Owner->>P: Request
+    P->>L: Plan tasks (owned paths, gates, dependencies)
+    P->>Owner: Ask plan approval
+    Owner-->>P: Approve
+    P->>L: planned → approved
+    par One worktree and branch per task
+        P->>W: Brief: task, owned paths, contracts, gates
+        W-->>P: Diff and evidence (no merge, push or ledger edits)
+    end
+    P->>P: Verify actual diff against acceptance criteria
+    P->>R: Frozen candidate, without implementer conclusions
+    R-->>P: Findings or PASS
+    opt review.external.policy is required or optional
+        P->>X: Frozen candidate
+        X-->>P: Findings or PASS
+    end
+    P->>P: integrate-delivery, rerun gates on the integrated candidate
+    P->>Owner: PR, or merge request when a merge mode is configured
+    P->>L: merged → done, update STATUS and roadmap
+```
+
+Each ledger transition is persisted, so a fresh session resumes from the ledger instead of conversation history.
+
+```mermaid
+stateDiagram-v2
+    [*] --> planned
+    planned --> approved: owner approves plan
+    approved --> implementing: worker starts
+    implementing --> verifying: diff and evidence
+    verifying --> reviewing: candidate recorded
+    reviewing --> external_review: independent review PASS
+    reviewing --> integrating: PASS, external review disabled
+    reviewing --> fixing: findings
+    external_review --> fixing: findings
+    fixing --> reviewing: re-review
+    external_review --> integrating: PASS
+    integrating --> reviewing: base or diff changed
+    integrating --> pr_open: delivery.integration = pr
+    integrating --> merged: pr-auto-merge or direct-merge
+    pr_open --> merged: owner merges
+    merged --> done: docs, STATUS, roadmap updated
+    done --> [*]
+    fixing --> blocked: maxReviewIterations reached
+```
+
+`external_review` and `pr_open` stand for the ledger stages `external-review` and `pr-open`; any stage can also move to
+`blocked` or `abandoned` with a recorded reason.
+
+```mermaid
+flowchart LR
+    C["Integrated candidate<br/>local gates PASS"] --> I{delivery.integration}
+    I -->|pr| PR["Push and open PR<br/>wait for CI on exact head"] --> Stop([Stop: merge is an owner decision])
+    I -->|pr-auto-merge| AM["Open PR, CI PASS<br/>+ owner merge approval"] --> Auto(["gh pr merge --auto<br/>pinned to head SHA"])
+    I -->|direct-merge| DM["Owner merge approval<br/>+ all required gates PASS"] --> Merge(["Merge into base<br/>confirm post-merge checks"])
+```
+
 The CLI installs guidance, checks the ledger and reports gates; it does not launch agents, open PRs or merge. Required
 core gates include documentation-current and the configured delivery gates; unavailable access leaves them incomplete.
 See [usage](docs/USAGE.md), [adoption](docs/ADOPTION.md) and
