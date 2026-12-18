@@ -164,3 +164,9 @@ files were restored byte-exactly and `.prettierignore` now limits Prettier to Ma
 PR #5 was merged by the owner on 2026-11-27 as `e3d0ec1`, whose tree is identical to the reviewed head `47c499a`. With
 owner authorization the merged branches of PRs #1–#5 were deleted locally and on `origin`, and a stale worktree entry
 was pruned. Fifteen M7 items were checked; the `pr`-mode pilot item stays open.
+
+## M9 follow-up
+
+The [M9 private PR handoff](m9-native.md) completed the remaining PR leg on 2026-12-18. Together with the parallel
+workers, independent and external reviews and direct merge above, this closes F8 across the two disposable pilots.
+Protected auto-merge remains separate in M9.

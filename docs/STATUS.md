@@ -1,13 +1,16 @@
 # Current status
 
-Roadmap: see [roadmap](../ROADMAP.md); `bun run cli roadmap --root .` recomputes it. M1, M3, M4, M6 and M8 are complete
-for their declared scope; M2, M5 and M7 each keep one open item.
+Roadmap: see [roadmap](../ROADMAP.md); `bun run cli roadmap --root .` recomputes it. M1, M3, M4, M6, M7 and M8 are
+complete for their declared scope; M2 and M5 each keep one open item.
 
 ## M8 and M9
 
 [M8 local evidence](sessions/m8-context.md) covers diagnostics, role briefs, read-only plans and fixture benchmarks. All
-54 local tests passed and [independent re-review](sessions/m8-review.md) resolved M8-R1. M9 tracks native agents, remote
-pilots and end-to-end session costs. These pilots remain open.
+54 local tests passed and [independent re-review](sessions/m8-review.md) resolved M8-R1.
+[M9 native evidence](sessions/m9-native.md) qualifies both generated roles for a local documentation task in Claude Code
+and explicitly registered Codex agents. A fresh reviewer rejected a deliberately incorrect descendant. Across two Claude
+pairs, compact used 4.5% more processed tokens overall. The 30% target remains unverified. Both heads of the private
+pilot PR passed review and CI. GitHub plan restrictions block protected auto-merge.
 
 ## Technical assessment
 
@@ -25,8 +28,8 @@ archived M1–M6 evidence. Decisions: [ADR 0006](adr/0006-configurable-delivery-
 [ADR 0007](adr/0007-retire-python-reference.md). Evidence, candidate, checks and reviews:
 [M7 report](sessions/m7-agentic-delivery.md). Five review rounds (independent and Codex); the final independent review
 passed and its findings were fixed and checked locally without a further round. A disposable pilot delivered two
-parallel tasks through direct-merge; `pr` and `pr-auto-merge` were not exercised, so the pilot item stays open (15/16).
-Native execution of the generated agents is not qualified.
+parallel tasks through direct-merge; `pr` and `pr-auto-merge` were not exercised, so the pilot item remained open until
+the M9 PR handoff. Native entry points were first exercised in M9.
 
 README "How agents use the workflow" adds Mermaid diagrams (task flow, orchestrated sequence, ledger stages, integration
 modes) derived from the existing procedures; documentation only, no behavior change. Not independently reviewed.
@@ -48,7 +51,7 @@ needs a target PR decision and PR/browser/accessibility gates ([pilot](sessions/
 
 ## Next
 
-1. Qualify native briefs and measure complete sessions in M9. Reuse M7 PR evidence and test protected auto-merge only
-   with remote authority.
+1. Measure full M9 code sessions including child agents. Resume protected auto-merge on a private remote supporting
+   required checks.
 2. Present the reviewed AF Next patch for a target PR-publication decision; finish its required gates.
 3. Complete native Antigravity qualification when available.

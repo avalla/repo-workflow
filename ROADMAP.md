@@ -1,6 +1,6 @@
 # Roadmap
 
-Progress: **88% — 49/56 checklist items complete; 5/9 milestones complete.** Items have equal weight; this measures
+Progress: **93% — 52/56 checklist items complete; 6/9 milestones complete.** Items have equal weight; this measures
 completed scope, not effort, time or delivery certification. Count only checked items below. Round
 `100 × completed / total` to the nearest whole percent. Blocked or unverified items stay unchecked; update counts
 whenever scope or evidence changes.
@@ -13,9 +13,9 @@ whenever scope or evidence changes.
 | M4 — assessment and review procedures              | 6/6   | 100%     | Installed procedures independently reviewed          |
 | M5 — review follow-up and application pilot        | 2/3   | 67%      | Local pilot passed; target delivery gates incomplete |
 | M6 — documentation and design requirements         | 2/2   | 100%     | Independently reviewed; PRs #2 and #4 merged         |
-| M7 — configurable agentic delivery                 | 15/16 | 94%      | PR #5 merged; `pr`-mode pilot outstanding            |
+| M7 — configurable agentic delivery                 | 16/16 | 100%     | PR pilot completed in M9                             |
 | M8 — context efficiency and reliable orchestration | 6/6   | 100%     | Local scope verified                                 |
-| M9 — native qualification and delivery pilots      | 0/4   | 0%       | Planned                                              |
+| M9 — native qualification and delivery pilots      | 2/4   | 50%      | PR verified, protected auto-merge blocked            |
 
 ## Milestone 1 — contracts and extracted content
 
@@ -148,7 +148,7 @@ checks. Items are grouped by feature; `roadmap` recomputes the feature table bel
 | F5 — technical assessment        | 1/1   | 100%     |
 | F6 — progress tracking           | 2/2   | 100%     |
 | F7 — harness-native entry points | 1/1   | 100%     |
-| F8 — closure and pilot           | 1/2   | 50%      |
+| F8 — closure and pilot           | 2/2   | 100%     |
 
 ### F1 — configuration and wizard
 
@@ -215,7 +215,7 @@ checks. Items are grouped by feature; `roadmap` recomputes the feature table bel
 - [x] Reconcile this repository: STATUS PR states (PRs #1–#4 merged), remove the stale Milestone 3 authorization from
       AGENTS.md, decide on the frozen Python reference with an ADR, archive milestone session evidence, and delete
       merged branches only with owner authorization.
-- [ ] Run an orchestrated pilot on a disposable project with at least two parallel workers, independent review, external
+- [x] Run an orchestrated pilot on a disposable project with at least two parallel workers, independent review, external
       Codex review when available, and both `pr` and `direct-merge` modes; obtain independent review of the M7 candidate
       and record evidence in a dedicated session report.
 
@@ -234,9 +234,9 @@ repositories.
 
 ## Milestone 9 — native qualification and delivery pilots
 
-- [ ] Qualify generated worker and reviewer entry points in native Codex and Claude Code sessions with isolated
+- [x] Qualify generated worker and reviewer entry points in native Codex and Claude Code sessions with isolated
       authorship, bounded briefs and recorded candidate identities.
-- [ ] Exercise the PR handoff with native agents on a disposable project, reusing M7 pilot evidence and verifying review
+- [x] Exercise the PR handoff with native agents on a disposable project, reusing M7 pilot evidence and verifying review
       invalidation on a changed head.
 - [ ] Exercise protected auto-merge on a disposable remote with owner approval, stale-head rejection, required CI and a
       verified merge commit. Record missing authority as BLOCKED.
