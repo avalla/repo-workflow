@@ -100,17 +100,17 @@ deliberately. See [this repository's checklist](../ROADMAP.md) for an example.
 
 `doctor` also validates the task ledger when `state.tasks` is set (schema, unknown dependencies, cycles, overlapping
 owned paths of active tasks, writing or integrating tasks sharing a branch or checkout, more than one task integrating,
-writers above `maxParallel`, review iterations above `maxReviewIterations`, writers whose dependencies are not
-integrated, missing worktrees or blocker reasons). Worktrees are compared as resolved paths from the project root; a
-task without one uses the main checkout. It reports drift: relative links in status and roadmap (outside fenced and
-inline code) that point to missing or unsafe files, and task-authorization statements in AGENTS.md or CLAUDE.md. With
-`--remote` it reads the actual state of every cited GitHub PR through `gh` and warns when nearby text claims the PR is
-open while it is not, not merged while it is merged, or merged while it is not. A paragraph citing several PRs is read
-sentence by sentence; sentences citing none or several are skipped, so this is a heuristic, not proof. The `gh` lookups
-are listed in `diagnosticLookups`; `commandsExecuted` stays empty. Unsafe entry files (for example a symlinked
-CLAUDE.md) are reported as `unsafe-memory-file` warnings; configured state paths must be regular files and otherwise
-fail closed. Nested checklist items count, and task paths are compared case-insensitively. Without `--remote` that check
-is NOT RUN.
+writers above `maxParallel`, review iterations above `maxReviewIterations`, writers or integrating tasks whose
+dependencies are not integrated, missing worktrees or blocker reasons). Worktrees are compared as resolved paths from
+the project root; a task without one uses the main checkout. It reports drift: relative links in status and roadmap
+(outside fenced and inline code) that point to missing or unsafe files, and task-authorization statements in AGENTS.md
+or CLAUDE.md. With `--remote` it reads the actual state of every cited GitHub PR through `gh` and warns when nearby text
+claims the PR is open while it is not, not merged while it is merged, or merged while it is not. A paragraph citing
+several PRs is read sentence by sentence; sentences citing none or several are skipped, so this is a heuristic, not
+proof. The `gh` lookups are listed in `diagnosticLookups`; `commandsExecuted` stays empty. Unsafe entry files (for
+example a symlinked CLAUDE.md) are reported as `unsafe-memory-file` warnings; configured state paths must be regular
+files and otherwise fail closed. Nested checklist items count, and task paths are compared case-insensitively. Without
+`--remote` that check is NOT RUN.
 
 `--affected` is repeatable with checkout-relative paths. Tasks: `feature`, `bugfix`, `docs`, `research`, `release`.
 Omitted paths (including an empty API array) mean scope is unknown, not that no files changed. Gate `applicable` is
@@ -121,6 +121,42 @@ unknown scope and exits 1; `inspect` remains informational. Supply the complete 
 Applicability never proves execution or gate completion. Load selected skills on demand. `doctor` reports drift, missing
 bindings, budgets and interrupted transactions. Successful diagnostics do not mean required review, CI, engine or
 hardware checks ran. No completion PASS is issued.
+
+## Output modes and role briefs
+
+The default full JSON is also available with `--full`. Add `--compact` for one-line JSON with equivalent decoded data
+and the same exit status. For inspect and doctor, `--summary` drops only gates known to be inapplicable. It preserves
+unknown scope, findings and diagnostics. Inspect remains informational. Doctor and context exit 1 for BLOCKED findings,
+including `unbound-gate` for required applicable gates without either a procedure or a binding. Supply the actual
+binding in project configuration. A wizard test command alone does not bind unrelated profile gates.
+
+`policy-update-required` means the managed entry block or public effective policy derived from current configuration
+differs from the installed baseline. Review an update from the intended source checkout. `managed-content-drift`
+separately reports local edits. Neither finding authorizes overwriting files.
+
+```sh
+bun run cli plan --root ../my-project --summary --compact
+bun run cli plan --root ../my-project --file AGENTS.md
+bun run cli context --root ../my-project --role principal --compact
+bun run cli context --root ../my-project --role worker --task web-fix --affected apps/web/src/main.ts --compact
+bun run cli context --root ../my-project --role reviewer --task web-fix --affected apps/web/src/main.ts --compact
+```
+
+Plan, update, migrate and uninstall can show a manifest with ownership, actions and SHA-256 hashes, or one complete
+change via `--file`. These review-only views regenerate the plan and include its canonical SHA-256 planId, conflicts and
+diagnostics. Compare identities across reads. Review all changes in the full plan saved as described above before apply.
+A different ID requires fresh review. Apply rejects both views. Use one of full, summary or file at a time.
+
+For context, `--task` is an existing unique ledger ID such as `web-fix`. The ledger determines the route. Worker skill
+names identify the first procedure. Research uses the core route directly (`skill: null`). A principal without an ID
+gets a ledger overview with feature diagnostics only. Request each task separately before action. Workers receive their
+assignment and dependency states. Reviewers receive acceptance criteria, candidate and evidence paths without owner
+notes or status. A missing candidate blocks review. Provide the actual frozen diff and base separately, verify evidence
+and follow review-change in an independent context. These briefs grant no authority.
+
+Supply every changed path with repeated `--affected` flags. Component rules and prerequisites follow matching roots,
+project policy stays visible and all findings remain. Without paths, all scopes remain visible and required unresolved
+selectors block. Owned directories alone cannot establish the affected set. Use the complete policy when scope changes.
 
 ## Update, migrate and uninstall
 

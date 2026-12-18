@@ -28,12 +28,16 @@ export const NATIVE = {'claude-code': ['.claude/agents/repo-workflow-worker.md',
 export function entryBlock(config: Document) {
   const s = config.state, e = executionOf(config), d = deliveryOf(config), x = config.review.external;
   const execution = e.mode === 'orchestrated' ? `Execution mode: \`orchestrated\` (at most ${e.maxParallel} parallel workers, ${e.maxReviewIterations} review/fix iterations); load the orchestrate-delivery skill. Task ledger: \`${s.tasks ?? 'not configured'}\`.` :
-    `Execution mode: \`single-agent\` (review/fix iterations: ${e.maxReviewIterations}); deliver with deliver-slice.`;
+    `Execution mode: \`single-agent\` (review/fix iterations: ${e.maxReviewIterations}); use deliver-slice for features.`;
   const integration = {pr: 'Create a PR for each change and record its URL and candidate head; merging needs separate owner authority.',
     'pr-auto-merge': `Create a PR for each change; enable ${d.mergeMethod} auto-merge into \`${d.base}\` only after required gates PASS (integrate-delivery).`,
     'direct-merge': `Merge each integrated candidate into \`${d.base}\` with ${d.mergeMethod} only after required gates PASS; no PR (integrate-delivery).`}[d.integration as 'pr'];
   const review = x.policy === 'disabled' ? 'External review: disabled.' : `External review: \`${x.provider}\` (${x.policy}); use external-review. It never replaces independent review.`;
   return `${START}\n# Repo Workflow\n\nRead \`${s.current}\` for the next eligible task and \`${s.map}\` to locate owners.\nEvidence: \`${s.evidence}\`. Decisions: \`${s.decisions}\`. Roadmap: \`${s.roadmap}\`.\nRead \`.repo-workflow/core/POLICY.md\` and the applicable route in \`.repo-workflow/core/WORKFLOWS.md\`.\nUse \`.repo-workflow/index.md\` to locate selected profiles and on-demand canonical skills.\n${execution}\n${integration}\n${review}\nEvery logical module must have a local README.md. Update affected documentation, status and the owning report at the end of every work session (update-docs).\nFormat added/edited .md files with Prettier 3 (proseWrap: always, printWidth: 120) and verify --check; verify links and examples before handoff.\nKeep \`${s.roadmap}\` as milestone → feature checklists with completed/total counts and percentages; refresh after task or scope changes.\nRequired checks, independent review and owner approvals remain incomplete until evidenced.\nAdapters grant no execution, publishing or deployment authority.\n${END}`;
+}
+export function policyFiles(config: Document, effective: Document): Record<string, string> {
+  const {files: _, ...policy} = effective;
+  return {'AGENTS.md': entryBlock(config), '.repo-workflow/effective.json': canonical(policy)};
 }
 export function render(config: Document, effective: Document, target: Inputs, source: Inputs, initial: boolean): Record<string, Output> {
   const outputs: Record<string, Output> = {};
@@ -66,12 +70,13 @@ export function render(config: Document, effective: Document, target: Inputs, so
   }
   index.push('', 'Harnesses: ' + [...config.harnesses].sort().join(', ') + '.', 'Read canonical skill files explicitly when a harness has no native discovery.', '');
   add('.repo-workflow/index.md', index.join('\n'));
-  const {files: _, ...publicEffective} = effective; add('.repo-workflow/effective.json', canonical(publicEffective));
+  const policy = policyFiles(config, effective);
+  add('.repo-workflow/effective.json', policy['.repo-workflow/effective.json']);
   for (const item of effective.files) {
     req(allowedTarget(item.target, item.ownership), 'ownership-collision: ' + item.target);
     add(item.target, (item.location === 'source' ? source : target).text(item.source), item.ownership, item.ownership === 'initialize-once');
   }
-  add('AGENTS.md', entryBlock(config), 'managed-block');
+  add('AGENTS.md', policy['AGENTS.md'], 'managed-block');
   if (config.harnesses.includes('claude-code')) add('CLAUDE.md', '# Repo Workflow\n\n@AGENTS.md\n\nRead canonical skills listed in `.repo-workflow/index.md` on demand.\n', 'initialize-once', true);
   for (const [key, template] of [['current', 'STATUS.md'], ['map', 'REPO_GRAPH.md'], ['roadmap', 'ROADMAP.md'], ['tasks', 'TASKS.json']]) if (config.state[key]) add(config.state[key], source.text('templates/' + template), 'initialize-once', true, key === 'tasks');
   // Native entry points are thin wrappers over canonical skills; they add no authority (F7).

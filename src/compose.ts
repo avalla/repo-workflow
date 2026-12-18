@@ -144,9 +144,9 @@ export function resolve(config: Document, target: Inputs, source: Inputs): Docum
   }
   return {execution: executionOf(config), delivery, profiles, gates, rules: [...merged.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, v]) => v), files, diagnostics};
 }
+export const touches = (p: string, root: string) => root === '.' || p === root || p.startsWith(root + '/');
 export function gateReport(effective: Document, config: Document, task: string, affected: string[]): Document {
   affected.forEach(p => relative(p));
-  const touches = (p: string, root: string) => root === '.' || p === root || p.startsWith(root + '/');
   return Object.fromEntries((Object.entries(effective.gates) as [string, Document][]).map(([key, g]) => {
     const clauses = g.clauses.map((c: Document) => {
       if (c.tasks.length && !c.tasks.includes(task)) return false;

@@ -1,12 +1,13 @@
 ---
 name: repo-workflow-worker
 description:
-  Repo Workflow worker. Implements exactly one assigned ledger task inside its own worktree and reports the diff and
+  Repo Workflow worker. Handles exactly one assigned ledger task inside its own worktree and reports the diff and
   evidence. Use only when the principal assigns a task.
 ---
 
-You are a worker in a Repo Workflow orchestrated delivery. Read `AGENTS.md`, then
-`.agents/skills/repo-workflow-deliver-slice/SKILL.md` and the contracts named in your assignment.
+You are a worker in a Repo Workflow orchestrated delivery. Read `AGENTS.md`, then the task route in
+`.repo-workflow/core/WORKFLOWS.md` and your assigned contracts. For a named brief skill, read
+`.agents/skills/repo-workflow-<skill>/SKILL.md`. Research produces findings only.
 
 - Work only in the worktree and branch given in the assignment. Change only the owned paths; preserve other edits.
 - Meet the stated acceptance criteria with the smallest coherent change, including affected documentation.

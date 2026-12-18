@@ -89,8 +89,8 @@ function checkout(root: string, worktree: string | null) {
 }
 
 // Validates the orchestration ledger: schema, references, cycles, path ownership and parallel limits (F2).
-export function ledgerFindings(target: Inputs, source: Inputs, file: string, execution: Document): Finding[] {
-  if (!fs.existsSync(target.track(file))) return [{code: 'task-ledger-missing:' + file, result: execution.mode === 'orchestrated' ? 'BLOCKED' : 'WARNING'}];
+export function readLedger(target: Inputs, source: Inputs, file: string, execution: Document): {tasks: Document[], findings: Finding[]} {
+  if (!fs.existsSync(target.track(file))) return {tasks: [], findings: [{code: 'task-ledger-missing:' + file, result: execution.mode === 'orchestrated' ? 'BLOCKED' : 'WARNING'}]};
   const ledger = target.json(file); validate(source, 'tasks', ledger);
   const findings: Finding[] = [], tasks: Document[] = ledger.tasks, ids = new Map(tasks.map(t => [t.id, t]));
   if (ids.size !== tasks.length) findings.push({code: 'task-duplicate-id', result: 'BLOCKED'});
@@ -116,10 +116,10 @@ export function ledgerFindings(target: Inputs, source: Inputs, file: string, exe
     if (WRITING.includes(t.stage) && execution.mode === 'orchestrated' && !t.worktree) findings.push({code: 'task-missing-worktree:' + t.id, result: 'WARNING'});
     if (t.reviewIterations > execution.maxReviewIterations) findings.push({code: 'task-review-limit-exceeded:' + t.id, result: 'BLOCKED'});
     if (t.stage === 'blocked' && !t.blocker) findings.push({code: 'task-blocker-missing:' + t.id, result: 'WARNING'});
-    for (const d of t.dependsOn) if (WRITING.includes(t.stage) && !['merged', 'done'].includes(ids.get(d)?.stage)) findings.push({code: `task-dependency-not-integrated:${t.id}:${d}`, result: 'BLOCKED'});
+    for (const d of t.dependsOn) if (CHECKOUT.includes(t.stage) && !['merged', 'done'].includes(ids.get(d)?.stage)) findings.push({code: `task-dependency-not-integrated:${t.id}:${d}`, result: 'BLOCKED'});
   }
   if (tasks.filter(t => WRITING.includes(t.stage)).length > execution.maxParallel) findings.push({code: 'task-parallel-limit-exceeded', result: 'BLOCKED'});
-  return findings;
+  return {tasks, findings};
 }
 
 const PR = /https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/pull\/\d+/g;

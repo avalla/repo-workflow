@@ -54,3 +54,12 @@ automated fixture.
 M5 regression coverage in `tests/tool.test.ts` distinguishes omitted affected-path scope (`null`), matching scope
 (`true`) and unrelated scope (`false`) for inspect/doctor. Unknown required scope blocks doctor diagnostics without
 executing commands or completing any gate.
+
+## CLI output benchmark
+
+Run `bun tests/token-benchmark.ts` with Python 3, tiktoken and o200k_base available for measurement. The tokenizer may
+download its vocabulary on first use. The benchmark uses disposable fixture directories, compares decoded inspect data,
+plan paths, diagnostics and conflicts, and fails above 70% of full inspect tokens or 20% of full plan tokens for the
+manifest. Absolute plan counts vary with paths and hashes. The manifest excludes content, so measure review reads
+separately. The ordinary Bun suite tests semantic parity, byte reductions, scope and rejection of review-only inputs
+without a tokenizer dependency.

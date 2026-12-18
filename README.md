@@ -104,6 +104,11 @@ path/component selectors remain unknown (`applicable: null`); required unknown s
 roots remain unsupported. The wizard's stack labels do not install technologies, and its language setting does not
 translate the bundled English instructions.
 
+For smaller agent inputs, use `inspect --compact`, `doctor --summary --compact` or
+`context --role worker --task web-fix --affected apps/web/src/main.ts --compact` with an existing ledger task. A
+required applicable gate with no binding or procedure now blocks doctor. Review
+[output modes and role briefs](docs/USAGE.md#output-modes-and-role-briefs) before automating diagnostics.
+
 ## Integration with harnesses
 
 Select one or several harness IDs in configuration. All share the installed core and canonical skills, so switching

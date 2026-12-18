@@ -123,7 +123,7 @@ test('install preserves existing memory, unrelated skills, modes and entry text'
     expect(text(root, `.agents/skills/repo-workflow-${skill}/SKILL.md`)).toContain(`name: repo-workflow-${skill}\n`);
     expect(text(root, '.repo-workflow/index.md')).toContain(`repo-workflow-${skill}/SKILL.md`);
   }
-  expect(doctor(root, 'feature', ['src/main.ts']).findings).toEqual([]);
+  expect(doctor(root, 'feature', ['src/main.ts']).findings).toEqual([{code: 'unbound-gate:component:main/consumer', result: 'BLOCKED'}]);
 });
 test('stale, tampered and conflicting plans cannot write', () => {
   const root = fixture(), initial = plan(root); initial.changes[0].content = 'tamper';

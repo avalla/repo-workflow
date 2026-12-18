@@ -1,7 +1,18 @@
 # Current status
 
-Roadmap: see [roadmap](../ROADMAP.md); `bun run cli roadmap --root .` recomputes it. M1, M3, M4 and M6 are complete for
-their declared scope; M2, M5 and M7 each keep one open item.
+Roadmap: see [roadmap](../ROADMAP.md); `bun run cli roadmap --root .` recomputes it. M1, M3, M4, M6 and M8 are complete
+for their declared scope; M2, M5 and M7 each keep one open item.
+
+## M8 and M9
+
+[M8 local evidence](sessions/m8-context.md) covers diagnostics, role briefs, read-only plans and fixture benchmarks. All
+54 local tests passed and [independent re-review](sessions/m8-review.md) resolved M8-R1. M9 tracks native agents, remote
+pilots and end-to-end session costs. These pilots remain open.
+
+## Technical assessment
+
+The [December review](sessions/2026-12-18-technical-assessment.md) measured CLI output and reproduced gaps in policy
+drift detection, gate reporting and ledger checks at `25886a6`. M8 follows up on these findings.
 
 ## M7 — configurable agentic delivery
 
@@ -37,6 +48,7 @@ needs a target PR decision and PR/browser/accessibility gates ([pilot](sessions/
 
 ## Next
 
-1. Exercise `pr` (and optionally `pr-auto-merge`) on a disposable project with a GitHub remote to close the M7 pilot.
+1. Qualify native briefs and measure complete sessions in M9. Reuse M7 PR evidence and test protected auto-merge only
+   with remote authority.
 2. Present the reviewed AF Next patch for a target PR-publication decision; finish its required gates.
 3. Complete native Antigravity qualification when available.

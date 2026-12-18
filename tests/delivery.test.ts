@@ -95,7 +95,7 @@ test('wizard answers produce merge approval, command gates, ledger and native en
   for (const skill of ['integrate-delivery', 'external-review', 'technical-assessment', 'update-docs']) expect(text(root, `.agents/skills/repo-workflow-${skill}/SKILL.md`)).toContain(`name: repo-workflow-${skill}\n`);
   const entry = text(root, 'AGENTS.md');
   expect(entry).toContain('at most 3 parallel workers'); expect(entry).toContain('no PR'); expect(entry).toContain('`codex` (optional)');
-  expect(doctor(root, 'feature', ['src/a.ts']).findings).toEqual([]);
+  expect(doctor(root, 'feature', ['src/a.ts']).findings).toEqual([{code: 'unbound-gate:component:main/consumer', result: 'BLOCKED'}]);
   // Wizard gates follow the paths the checks cover (Codex C4).
   expect(inspect(root, 'feature', ['README.md']).gates['project/test'].applicable).toBe(false);
   expect(inspect(root, 'feature', ['tests/a.test.ts']).gates['project/test'].applicable).toBe(true);
@@ -126,7 +126,7 @@ function ledgerProject(tasks: any[], execution: any = {mode: 'orchestrated', max
 }
 const task = (id: string, extra: any = {}) => ({id, kind: 'feature', title: id, acceptance: ['works'], owner: 'worker-' + id, paths: ['src/' + id],
   dependsOn: [], branch: 'feature/' + id, worktree: '../wt-' + id, stage: 'implementing', candidate: null, reviewIterations: 0, evidence: [], blocker: null, ...extra});
-const codes = (root: string) => doctor(root, 'feature', ['src/a.ts']).findings.map((f: any) => f.code + '=' + f.result);
+const codes = (root: string) => doctor(root, 'docs', ['README.md']).findings.map((f: any) => f.code + '=' + f.result);
 test('doctor validates the task ledger: overlaps, dependencies, cycles, limits and worktrees', () => {
   expect(codes(ledgerProject([task('a'), task('b')]))).toEqual([]);
   expect(codes(ledgerProject([task('a', {paths: ['src']}), task('b')]))).toContain('task-path-overlap:a:b=BLOCKED');
@@ -134,6 +134,10 @@ test('doctor validates the task ledger: overlaps, dependencies, cycles, limits a
   expect(codes(ledgerProject([task('a', {dependsOn: ['x']})]))).toContain('task-unknown-dependency:a:x=BLOCKED');
   expect(codes(ledgerProject([task('a', {dependsOn: ['b'], stage: 'planned'}), task('b', {dependsOn: ['a'], stage: 'planned'})]))).toContain('task-dependency-cycle=BLOCKED');
   expect(codes(ledgerProject([task('a', {stage: 'planned'}), task('b', {dependsOn: ['a']})]))).toContain('task-dependency-not-integrated:b:a=BLOCKED');
+  for (const stage of ['merged', 'done', 'planned']) {
+    const findings = codes(ledgerProject([task('a', {stage}), task('b', {stage: 'integrating', dependsOn: ['a']})]));
+    expect(findings).toEqual(stage === 'planned' ? ['task-dependency-not-integrated:b:a=BLOCKED'] : []);
+  }
   expect(codes(ledgerProject([task('a'), task('b'), task('c')]))).toContain('task-parallel-limit-exceeded=BLOCKED');
   expect(codes(ledgerProject([task('a', {worktree: null})]))).toContain('task-missing-worktree:a=WARNING');
   expect(codes(ledgerProject([task('a', {reviewIterations: 4, stage: 'fixing'})]))).toContain('task-review-limit-exceeded:a=BLOCKED');

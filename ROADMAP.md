@@ -1,19 +1,21 @@
 # Roadmap
 
-Progress: **93% — 43/46 checklist items complete; 4/7 milestones complete.** Items have equal weight; this measures
+Progress: **88% — 49/56 checklist items complete; 5/9 milestones complete.** Items have equal weight; this measures
 completed scope, not effort, time or delivery certification. Count only checked items below. Round
 `100 × completed / total` to the nearest whole percent. Blocked or unverified items stay unchecked; update counts
 whenever scope or evidence changes.
 
-| Milestone                                   | Items | Progress | State                                                |
-| ------------------------------------------- | ----- | -------- | ---------------------------------------------------- |
-| M1 — contracts and extracted content        | 5/5   | 100%     | Complete                                             |
-| M2 — deterministic local tool               | 4/5   | 80%      | Native verification outstanding                      |
-| M3 — safe updates and pilot adoption        | 9/9   | 100%     | Bounded documentation adoption complete              |
-| M4 — assessment and review procedures       | 6/6   | 100%     | Installed procedures independently reviewed          |
-| M5 — review follow-up and application pilot | 2/3   | 67%      | Local pilot passed; target delivery gates incomplete |
-| M6 — documentation and design requirements  | 2/2   | 100%     | Independently reviewed; PRs #2 and #4 merged         |
-| M7 — configurable agentic delivery          | 15/16 | 94%      | PR #5 merged; `pr`-mode pilot outstanding            |
+| Milestone                                          | Items | Progress | State                                                |
+| -------------------------------------------------- | ----- | -------- | ---------------------------------------------------- |
+| M1 — contracts and extracted content               | 5/5   | 100%     | Complete                                             |
+| M2 — deterministic local tool                      | 4/5   | 80%      | Native verification outstanding                      |
+| M3 — safe updates and pilot adoption               | 9/9   | 100%     | Bounded documentation adoption complete              |
+| M4 — assessment and review procedures              | 6/6   | 100%     | Installed procedures independently reviewed          |
+| M5 — review follow-up and application pilot        | 2/3   | 67%      | Local pilot passed; target delivery gates incomplete |
+| M6 — documentation and design requirements         | 2/2   | 100%     | Independently reviewed; PRs #2 and #4 merged         |
+| M7 — configurable agentic delivery                 | 15/16 | 94%      | PR #5 merged; `pr`-mode pilot outstanding            |
+| M8 — context efficiency and reliable orchestration | 6/6   | 100%     | Local scope verified                                 |
+| M9 — native qualification and delivery pilots      | 0/4   | 0%       | Planned                                              |
 
 ## Milestone 1 — contracts and extracted content
 
@@ -220,3 +222,23 @@ checks. Items are grouped by feature; `roadmap` recomputes the feature table bel
 Recommended order: F8 reconciliation and F1 first, since they define the configuration the rest reads; then F2 and F3;
 then F4–F7; the F8 pilot last. This roadmap does not authorize merging, publishing, deploying or modifying other
 repositories.
+
+## Milestone 8 — context efficiency and reliable orchestration
+
+- [x] Detect stale installed policy, applicable unbound gates and unmet dependencies at integration.
+- [x] Provide lossless compact diagnostic output with identical exit semantics.
+- [x] Offer read-only plan summaries and per-file inspection while preserving reviewed apply.
+- [x] Generate principal, worker and independent reviewer briefs from project state and ledger tasks.
+- [x] Select relevant policies conservatively with global rules, unknown scope and blockers retained.
+- [x] Benchmark fixture token costs and gate parity, with repeatable regression checks.
+
+## Milestone 9 — native qualification and delivery pilots
+
+- [ ] Qualify generated worker and reviewer entry points in native Codex and Claude Code sessions with isolated
+      authorship, bounded briefs and recorded candidate identities.
+- [ ] Exercise the PR handoff with native agents on a disposable project, reusing M7 pilot evidence and verifying review
+      invalidation on a changed head.
+- [ ] Exercise protected auto-merge on a disposable remote with owner approval, stale-head rejection, required CI and a
+      verified merge commit. Record missing authority as BLOCKED.
+- [ ] Measure complete native sessions against a 30% reduction target and tune review cycles only with evidence of
+      equivalent quality.

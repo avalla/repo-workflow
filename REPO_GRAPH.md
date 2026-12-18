@@ -19,6 +19,8 @@
 - `src/lifecycle.ts`: three-way plans, locks, apply, migration, uninstall and recovery.
 - `src/diagnostics.ts`: roadmap progress check, task-ledger validation and drift diagnostics.
 - `src/init.tsx`: Ink wizard and noninteractive initialization.
+- `src/views.ts`: read-only plan projections and scoped role briefs.
+- `tests/token-benchmark.ts`: optional fixture output measurements.
 - `src/cli.tsx`: JSON CLI routing and diagnostics.
 - `package.json`, `bun.lock`, `tsconfig.json`: Bun/React/Ink toolchain.
 - `.github/workflows/ci.yml`: frozen Bun installation and contract checks on GitHub.
