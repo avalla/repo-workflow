@@ -25,3 +25,21 @@ Run `bun run cli usage --file /path/to/private-output/usage.json` for the exclus
 [measured run](../docs/sessions/quantity-benchmark.md) and [published records](../docs/sessions/quantity-usage.json).
 The original run reused an earlier fixture. The script regenerates the same task from [configuration](quantity.json)
 with the current generator. Base hashes, installed guidance, CLI defaults, cache mix and model responses can vary.
+
+## Paired independent reviews
+
+```sh
+python3 benchmarks/quantity.py --review-pair
+python3 benchmarks/quantity.py --review-pair --live
+python3 benchmarks/quantity.py --review-pair --replay /path/to/private-output
+```
+
+This isolates review cost. There is no model worker. The script builds four commits from one base and probes two correct
+predicates and two faulty controls. Each gets two fresh reviewers on the same checkout with the same compact brief. The
+live option starts eight billable sessions. The normal reviewer retrieves evidence. The packet reviewer gets the full
+diff, Git identity and status, task ledger, README and review procedure up front with instructions to avoid redundant
+reads. Both retain read tools and must report defects independently. Inspect counterexamples manually.
+
+Replay checks session IDs, case directories and a common original run directory. It cannot authenticate the original
+prompts or commits. Keep each experiment separate. The [paired results](../docs/sessions/review-pair.md) include the
+earlier exploratory prompt and the current one. Only the current prompt runs with `--live`.

@@ -3,6 +3,9 @@
 Roadmap: see [roadmap](../ROADMAP.md); `bun run cli roadmap --root .` recomputes it. All 15 milestones are complete for
 their declared scope.
 
+The [paired review experiment](sessions/review-pair.md) reduced reviewer tokens by 74.2% in the final run across four
+small synthetic cases with all verdicts correct. Whole-delivery savings remain unverified.
+
 ## M15
 
 [Matched regression evidence](sessions/m15-improvement.md) retained both historical reproductions and excluded six

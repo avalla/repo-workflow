@@ -20,10 +20,11 @@ CLI launches no agents.
    checks and report diff and evidence; they never merge, push or edit the ledger.
 4. Verify: inspect each actual diff and evidence against its acceptance criteria; a completion message is not proof.
    Record candidate identity and move the task to `reviewing`.
-5. Review: use a separate `--role reviewer` brief with frozen diff, base and affected paths. Obtain review-change from a
-   context that authored neither the task nor its integration. Then run external-review when configured. Findings move
-   the task to `fixing`; the worker fixes, the principal re-verifies and reviewers re-review affected behavior. Count
-   iterations; at maxReviewIterations stop, mark `blocked` with the unresolved findings and escalate to the owner.
+5. Review: use a separate `--role reviewer` brief with frozen diff, base and affected paths. For small changes see
+   review-change snapshots. Obtain review-change from a context that authored neither the task nor its integration. Then
+   run external-review when configured. Findings move the task to `fixing`; the worker fixes, the principal re-verifies
+   and reviewers re-review affected behavior. Count iterations; at maxReviewIterations stop, mark `blocked` with the
+   unresolved findings and escalate to the owner.
 6. Integrate with integrate-delivery once its start criteria hold; it produces the delivery gates. Afterwards record
    status, roadmap and ledger.
 

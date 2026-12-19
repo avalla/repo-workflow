@@ -1,0 +1,11 @@
+[
+  {"id": "script", "role": "principal", "children": ["normal0-review-fd3f98d7", "packet0-review-b48b3d3e", "normal1-control-0c40eeab", "packet1-control-59ce8040", "packet2-review-199dfdb4", "normal2-review-da3c3f5f", "packet3-control-afaa8838", "normal3-control-a8a8d06b"], "accounting": "exclusive", "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0, "toolTurns": 0, "retries": 0},
+  {"id": "normal0-review-fd3f98d7", "role": "reviewer", "children": [], "accounting": "exclusive", "input": 6, "output": 1221, "cacheRead": 30582, "cacheWrite": 21778, "toolTurns": 2, "retries": 0},
+  {"id": "packet0-review-b48b3d3e", "role": "reviewer", "children": [], "accounting": "exclusive", "input": 2, "output": 795, "cacheRead": 2338, "cacheWrite": 4453, "toolTurns": 0, "retries": 0},
+  {"id": "normal1-control-0c40eeab", "role": "reviewer", "children": [], "accounting": "exclusive", "input": 4, "output": 962, "cacheRead": 7584, "cacheWrite": 21336, "toolTurns": 1, "retries": 0},
+  {"id": "packet1-control-59ce8040", "role": "reviewer", "children": [], "accounting": "exclusive", "input": 2, "output": 617, "cacheRead": 2338, "cacheWrite": 4418, "toolTurns": 0, "retries": 0},
+  {"id": "packet2-review-199dfdb4", "role": "reviewer", "children": [], "accounting": "exclusive", "input": 2, "output": 725, "cacheRead": 2338, "cacheWrite": 4421, "toolTurns": 0, "retries": 0},
+  {"id": "normal2-review-da3c3f5f", "role": "reviewer", "children": [], "accounting": "exclusive", "input": 4, "output": 955, "cacheRead": 7579, "cacheWrite": 21272, "toolTurns": 1, "retries": 0},
+  {"id": "packet3-control-afaa8838", "role": "reviewer", "children": [], "accounting": "exclusive", "input": 2, "output": 589, "cacheRead": 2338, "cacheWrite": 4415, "toolTurns": 0, "retries": 0},
+  {"id": "normal3-control-a8a8d06b", "role": "reviewer", "children": [], "accounting": "exclusive", "input": 4, "output": 810, "cacheRead": 7571, "cacheWrite": 21208, "toolTurns": 1, "retries": 0}
+]

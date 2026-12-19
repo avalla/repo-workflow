@@ -9,7 +9,8 @@ and deployment remain separate activities. Codex startup and explicit Claude rou
 [Antigravity CLI discovery](docs/sessions/m2-antigravity.md) passed in an isolated project. See
 [current status](docs/STATUS.md) for implemented versus qualified behavior.
 
-See the [quantity benchmark](benchmarks/README.md) to compare full and summary contexts.
+See the [quantity benchmark](benchmarks/README.md) to compare full and summary contexts or run paired independent
+reviews.
 
 ## Start a project
 
