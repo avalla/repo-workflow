@@ -1,7 +1,7 @@
 # Current status
 
-Roadmap: see [roadmap](../ROADMAP.md); `bun run cli roadmap --root .` recomputes it. M1, M2, M3, M4, M6, M7, M8, M9,
-M10, M11, M12, M13, M14 and M15 are complete for their declared scope; M5 keeps one open item.
+Roadmap: see [roadmap](../ROADMAP.md); `bun run cli roadmap --root .` recomputes it. All 15 milestones are complete for
+their declared scope.
 
 ## M15
 
@@ -82,11 +82,11 @@ independent review ([M6](sessions/archive/documentation-design-independent-revie
 [Supabase](sessions/archive/supabase-saas-review.md)). PRs #1–#4 were merged into `main` on 2026-11-12/13 (last merge
 `7255f32`); no deployment was performed.
 
-[Antigravity CLI](sessions/m2-antigravity.md) passed native discovery. The
-[M5 pilot](sessions/archive/m5-application-pilot.md) has branch and PR authorization. Target checks are in progress.
+[Antigravity CLI](sessions/m2-antigravity.md) passed native discovery. The [M5 follow-up](sessions/m5-recheck.md) passed
+independent and hosted review, CI and a fresh handoff. PR #343 remains open for its owner.
 
 ## Next
 
 1. Collect the [M15 measures](sessions/m15-improvement.md) on future authorized deliveries.
 2. Codex child usage remains unknown. Repeat paired trials across more defect classes before changing defaults.
-3. Finish the authorized AF Next PR checks without merging or deploying.
+3. Track browser flakiness on future authorized runs. No merge or deployment authorized.

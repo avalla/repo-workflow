@@ -1,27 +1,27 @@
 # Roadmap
 
-Progress: **99% — 79/80 checklist items complete; 14/15 milestones complete.** Items have equal weight; this measures
+Progress: **100% — 80/80 checklist items complete; 15/15 milestones complete.** Items have equal weight; this measures
 completed scope, not effort, time or delivery certification. Count only checked items below. Round
 `100 × completed / total` to the nearest whole percent. Blocked or unverified items stay unchecked; update counts
 whenever scope or evidence changes.
 
-| Milestone                                          | Items | Progress | State                                                |
-| -------------------------------------------------- | ----- | -------- | ---------------------------------------------------- |
-| M1 — contracts and extracted content               | 5/5   | 100%     | Complete                                             |
-| M2 — deterministic local tool                      | 5/5   | 100%     | Bounded native discovery verified                    |
-| M3 — safe updates and pilot adoption               | 9/9   | 100%     | Bounded documentation adoption complete              |
-| M4 — assessment and review procedures              | 6/6   | 100%     | Installed procedures independently reviewed          |
-| M5 — review follow-up and application pilot        | 2/3   | 67%      | Local pilot passed; target delivery gates incomplete |
-| M6 — documentation and design requirements         | 2/2   | 100%     | Independently reviewed; PRs #2 and #4 merged         |
-| M7 — configurable agentic delivery                 | 16/16 | 100%     | PR pilot completed in M9                             |
-| M8 — context efficiency and reliable orchestration | 6/6   | 100%     | Local scope verified                                 |
-| M9 — native qualification and delivery pilots      | 4/4   | 100%     | Protected auto-merge verified                        |
-| M10 — Deterministic Delivery Gates                 | 4/4   | 100%     | Local verification tested                            |
-| M11 — Adaptive Workflow                            | 4/4   | 100%     | Local routing verified                               |
-| M12 — Specification-Driven Development             | 4/4   | 100%     | Local specification handoff verified                 |
-| M13 — Context and Token Optimization               | 4/4   | 100%     | Measured, defaults unchanged                         |
-| M14 — Real Project Qualification                   | 4/4   | 100%     | Bounded local replay complete                        |
-| M15 — Continuous Improvement                       | 4/4   | 100%     | Matched regression evidence                          |
+| Milestone                                          | Items | Progress | State                                        |
+| -------------------------------------------------- | ----- | -------- | -------------------------------------------- |
+| M1 — contracts and extracted content               | 5/5   | 100%     | Complete                                     |
+| M2 — deterministic local tool                      | 5/5   | 100%     | Bounded native discovery verified            |
+| M3 — safe updates and pilot adoption               | 9/9   | 100%     | Bounded documentation adoption complete      |
+| M4 — assessment and review procedures              | 6/6   | 100%     | Installed procedures independently reviewed  |
+| M5 — review follow-up and application pilot        | 3/3   | 100%     | Reviewed PR, CI and fresh handoff passed     |
+| M6 — documentation and design requirements         | 2/2   | 100%     | Independently reviewed; PRs #2 and #4 merged |
+| M7 — configurable agentic delivery                 | 16/16 | 100%     | PR pilot completed in M9                     |
+| M8 — context efficiency and reliable orchestration | 6/6   | 100%     | Local scope verified                         |
+| M9 — native qualification and delivery pilots      | 4/4   | 100%     | Protected auto-merge verified                |
+| M10 — Deterministic Delivery Gates                 | 4/4   | 100%     | Local verification tested                    |
+| M11 — Adaptive Workflow                            | 4/4   | 100%     | Local routing verified                       |
+| M12 — Specification-Driven Development             | 4/4   | 100%     | Local specification handoff verified         |
+| M13 — Context and Token Optimization               | 4/4   | 100%     | Measured, defaults unchanged                 |
+| M14 — Real Project Qualification                   | 4/4   | 100%     | Bounded local replay complete                |
+| M15 — Continuous Improvement                       | 4/4   | 100%     | Matched regression evidence                  |
 
 ## Milestone 1 — contracts and extracted content
 
@@ -104,7 +104,7 @@ evidence; independent review is recorded in the M5 report.
 - [x] Make missing affected-path scope explicit in inspect/doctor. Report omitted scope as unknown or incomplete rather
       than silently presenting scoped gates as inapplicable; document the chosen semantics and add regression coverage
       for omitted scope, matching paths and genuinely unrelated paths.
-- [ ] Complete one bounded real application bugfix pilot on Agile Factory Next in an isolated branch/worktree, subject
+- [x] Complete one bounded real application bugfix pilot on Agile Factory Next in an isolated branch/worktree, subject
       to project authorization. Record a reproducer, acceptance criteria, candidate identity, applicable checks,
       independent review and fixes, agent-written documentation/memory, and a fresh-session handoff. The receiving
       session must recover the actual result and next action without coordinator-seeded markers or manual reconstruction
@@ -118,8 +118,8 @@ the item.
 
 Planning reconciliation: [planning report](docs/sessions/archive/m5-planning.md). Implementation:
 [M5 follow-up](docs/sessions/archive/m5-follow-up.md). Local application pilot executed with review/handoff PASS:
-[evidence](docs/sessions/archive/m5-application-pilot.md). Its target PR/browser/accessibility gates remain incomplete;
-the checklist item stays unchecked.
+[evidence](docs/sessions/archive/m5-application-pilot.md). The [authorized follow-up](docs/sessions/m5-recheck.md)
+passed target checks and fresh handoff. The PR remains open.
 
 Release publication is outside this checklist and needs separate authorization plus verified compatibility evidence.
 

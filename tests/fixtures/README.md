@@ -41,8 +41,10 @@ automated fixtures. [Bounded native documentation pilots](../../docs/sessions/ar
 tracked copies of Agile Factory Next and Pizza Hit exercised fresh/resumed Codex and Claude file handoffs,
 source-specific checks and independent final review. The coordinator persisted the drafts and seeded retrieval markers;
 these observations prove bounded file retrieval, not autonomous memory generation or application delivery. Explicit
-Claude reads do not prove automatic discovery. Antigravity discovery, an unseeded application bugfix handoff and full
-application delivery remain unverified. See [status](../../docs/STATUS.md) and [M5](../../ROADMAP.md).
+Claude reads do not prove automatic discovery. Separate native exercises verified
+[Antigravity discovery](../../docs/sessions/m2-antigravity.md) and an
+[unseeded bugfix handoff](../../docs/sessions/m5-recheck.md) through reviewed PR and CI. Merge and deployment were
+outside scope. See [status](../../docs/STATUS.md) and [M5](../../ROADMAP.md).
 
 M7 coverage in `tests/delivery.test.ts` checks delivery integration modes and their gates, merge-approval and
 merge-method schema rules, optional/required external review, parallel limits, wizard-generated configuration and
