@@ -43,10 +43,10 @@ as the canonical skill directory. No redundant GEMINI.md, legacy `.agent/` copy 
 Executable fixtures verify generated files, routing and preservation. Native Codex retrieved a project-instruction token
 and read canonical skills. Claude explicitly followed CLAUDE.md → AGENTS.md → index → skill in M3. The
 [M2 follow-up](../docs/sessions/archive/m2-claude-native.md) observes automatic loading of the installed entry pair
-without read tools, with an empty-directory control; native skill registration is not claimed. Antigravity native
-discovery is **NOT RUN** because it is absent locally. See
-[native evidence](../docs/sessions/archive/m3-native-pilots.md). Documentation-backed support is distinct from native
-compatibility verification.
+without read tools, with an empty-directory control; native skill registration is not claimed.
+[Antigravity CLI 1.6.1](../docs/sessions/m2-antigravity.md) loaded generated instructions and read the canonical handoff
+skill. See [native evidence](../docs/sessions/archive/m3-native-pilots.md). Documentation-backed support is distinct
+from native compatibility verification.
 
 Adapters provide discovery only; they cannot change architecture, requirements or approvals. Installed content has no
 home-instruction, subscription or runtime framework-checkout dependency.

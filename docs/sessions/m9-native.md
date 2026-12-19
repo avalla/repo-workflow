@@ -1,7 +1,8 @@
 # M9 native qualification
 
 2026-12-18, 19:28–19:37 UTC. Generator snapshot committed as `738958b`. Native entry points PASS for the documentation
-task below. PR handoff PASS. Protected auto-merge BLOCKED. The 30% savings target remains unverified.
+task below. PR handoff PASS. Protected auto-merge was blocked on the private repository and passed on December 19 on a
+separate public repository. The 30% savings target remains unverified.
 
 ## Protocol and scope
 
@@ -98,6 +99,24 @@ Both reviewers reported no findings. The PR remains open at the second head with
 performed the SHA comparison manually. GitHub did not enforce review invalidation.
 
 ## Protected auto-merge
+
+### Public pilot, 2026-12-19
+
+With separate owner authorization, [synthetic PR #1](https://github.com/avalla/rw-quantity-pilot-20261219/pull/1)
+exercised strict required checks `quantity` and `workflow-review` on main with administrator enforcement. Both changes
+touched README.md only. An independent reviewer checked each against the exported limit and CI assertions before push.
+The coordinator recorded the review as a commit status manually. This tests status enforcement, without proving
+independent authentication of the status writer.
+
+- First head `a73475123850bd26dbe5836eb7e48185420f0ec5` passed review and Actions runs 50508860148 and 50508853119.
+- Replacement `88f664491065d7a7f87290a4266755a2df49f99e` invalidated that status. A merge request naming the previous
+  SHA returned HTTP 409. Actions runs 50508962487 and 50508960914 succeeded. GitHub kept the PR blocked pending fresh
+  review status.
+- Auto-merge was enabled at 16:07:55 UTC with the replacement SHA pinned. After the new PASS status, GitHub merged at
+  16:08:01 UTC. Verified main at `1243104b6a348489266c5f6f1f699862f38cc49d` with parents
+  `b5ae67c21ab4cc38ff262d32f2ca6a6da73bae38` and the replacement SHA. Post-merge run 50509041073 passed.
+
+### Private attempt, 2026-12-18
 
 BLOCKED. GitHub returned HTTP 403 for rulesets and branch protection on the private repository, requiring an upgraded
 plan or public visibility. The repository stayed private and `allow_auto_merge` remained false. No merge command was

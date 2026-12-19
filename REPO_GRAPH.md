@@ -30,6 +30,7 @@
 - `package.json`, `bun.lock`, `tsconfig.json`: Bun/React/Ink toolchain.
 - `.github/workflows/ci.yml`: frozen Bun installation and contract checks on GitHub.
 - `docs/`: contracts, usage, provenance, ADRs, reports and status; `docs/sessions/archive/` holds M1–M6 evidence.
+- [benchmarks/](benchmarks/README.md) runs the isolated quantity comparison and counts native sessions.
 - `tests/*.test.ts*`: Bun contracts, lifecycle, delivery/diagnostics acceptance and real Ink input tests.
 - `tests/fixtures/`: project examples, invalid inputs and scenario inventory.
 

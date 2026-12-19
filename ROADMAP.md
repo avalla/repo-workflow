@@ -1,6 +1,6 @@
 # Roadmap
 
-Progress: **96% — 77/80 checklist items complete; 12/15 milestones complete.** Items have equal weight; this measures
+Progress: **99% — 79/80 checklist items complete; 14/15 milestones complete.** Items have equal weight; this measures
 completed scope, not effort, time or delivery certification. Count only checked items below. Round
 `100 × completed / total` to the nearest whole percent. Blocked or unverified items stay unchecked; update counts
 whenever scope or evidence changes.
@@ -8,14 +8,14 @@ whenever scope or evidence changes.
 | Milestone                                          | Items | Progress | State                                                |
 | -------------------------------------------------- | ----- | -------- | ---------------------------------------------------- |
 | M1 — contracts and extracted content               | 5/5   | 100%     | Complete                                             |
-| M2 — deterministic local tool                      | 4/5   | 80%      | Native verification outstanding                      |
+| M2 — deterministic local tool                      | 5/5   | 100%     | Bounded native discovery verified                    |
 | M3 — safe updates and pilot adoption               | 9/9   | 100%     | Bounded documentation adoption complete              |
 | M4 — assessment and review procedures              | 6/6   | 100%     | Installed procedures independently reviewed          |
 | M5 — review follow-up and application pilot        | 2/3   | 67%      | Local pilot passed; target delivery gates incomplete |
 | M6 — documentation and design requirements         | 2/2   | 100%     | Independently reviewed; PRs #2 and #4 merged         |
 | M7 — configurable agentic delivery                 | 16/16 | 100%     | PR pilot completed in M9                             |
 | M8 — context efficiency and reliable orchestration | 6/6   | 100%     | Local scope verified                                 |
-| M9 — native qualification and delivery pilots      | 3/4   | 75%      | Measured, protected auto-merge blocked               |
+| M9 — native qualification and delivery pilots      | 4/4   | 100%     | Protected auto-merge verified                        |
 | M10 — Deterministic Delivery Gates                 | 4/4   | 100%     | Local verification tested                            |
 | M11 — Adaptive Workflow                            | 4/4   | 100%     | Local routing verified                               |
 | M12 — Specification-Driven Development             | 4/4   | 100%     | Local specification handoff verified                 |
@@ -41,13 +41,13 @@ Evidence: [M1 report](docs/sessions/archive/m1-contracts.md). Declarative scenar
 - [x] Implement reviewed install plans, stale/collision rejection and project-byte preservation.
 - [x] Provide generic Markdown, Codex, Claude Code and Antigravity discovery contracts without executing configured
       commands.
-- [ ] Verify discovery in native Codex, Claude Code and Antigravity sessions.
+- [x] Verify discovery in native Codex, Claude Code and Antigravity sessions.
 
 Evidence: [M2 report](docs/sessions/archive/m2-local-tool.md). Filesystem contracts are verified; Codex startup and
 explicit Claude routing were exercised. [Claude qualification](docs/sessions/archive/m2-claude-native.md) now observes
-automatic entry loading and explicit canonical-skill reading; native skill registration is not claimed. Antigravity
-remains NOT RUN. Closure still requires native Antigravity evidence. Claude uses the documented canonical-path fallback;
-explicit skill reads must not be reported as native skill registration.
+automatic entry loading and explicit canonical-skill reading; native skill registration is not claimed.
+[Antigravity CLI](docs/sessions/m2-antigravity.md) passed entry, control and canonical skill checks. Claude uses the
+documented canonical-path fallback; explicit skill reads must not be reported as native skill registration.
 
 ## Milestone 3 — safe updates and pilot adoption
 
@@ -68,9 +68,9 @@ Evidence: [M3 tooling](docs/sessions/archive/m3-bun-ink.md),
 [tracked-source qualification](docs/sessions/archive/m3-tracked-copies.md), [usage](docs/USAGE.md). The
 [native pilot report](docs/sessions/archive/m3-native-pilots.md) closes bounded documentation adoption. This is not
 application delivery certification. Total harness startup context is not observable in these traces; measurements cover
-trace-visible output and on-disk entry sizes. Antigravity remains unverified. AutoÉpoque adoption was removed from
-active scope by the owner on 2026-11-12; Agile Factory Next is the current pattern source. Historical AutoÉpoque
-extraction remains documented for provenance. Unavailable checks keep delivery gates incomplete.
+trace-visible output and on-disk entry sizes. Antigravity was qualified separately in M2. AutoÉpoque adoption was
+removed from active scope by the owner on 2026-11-12; Agile Factory Next is the current pattern source. Historical
+AutoÉpoque extraction remains documented for provenance. Unavailable checks keep delivery gates incomplete.
 
 ## Milestone 4 — assessment and review procedures
 
@@ -244,10 +244,13 @@ repositories.
       authorship, bounded briefs and recorded candidate identities.
 - [x] Exercise the PR handoff with native agents on a disposable project, reusing M7 pilot evidence and verifying review
       invalidation on a changed head.
-- [ ] Exercise protected auto-merge on a disposable remote with owner approval, stale-head rejection, required CI and a
+- [x] Exercise protected auto-merge on a disposable remote with owner approval, stale-head rejection, required CI and a
       verified merge commit. Record missing authority as BLOCKED.
 - [x] Measure complete native sessions against a 30% reduction target and tune review cycles only with evidence of
       equivalent quality.
+
+Evidence: [protected pilot and native measurements](docs/sessions/m9-native.md),
+[quantity benchmark](docs/sessions/quantity-benchmark.md).
 
 ## Milestone 10 — Deterministic Delivery Gates
 

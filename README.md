@@ -6,7 +6,10 @@ the same core through small discovery adapters.
 
 Repo Workflow installs instructions and project memory. Application scaffolding, dependency installation, test execution
 and deployment remain separate activities. Codex startup and explicit Claude routing have bounded native evidence;
-Antigravity remains unverified. See [current status](docs/STATUS.md) for implemented versus qualified behavior.
+[Antigravity CLI discovery](docs/sessions/m2-antigravity.md) passed in an isolated project. See
+[current status](docs/STATUS.md) for implemented versus qualified behavior.
+
+See the [quantity benchmark](benchmarks/README.md) to compare full and summary contexts.
 
 ## Start a project
 

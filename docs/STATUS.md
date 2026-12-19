@@ -1,7 +1,7 @@
 # Current status
 
-Roadmap: see [roadmap](../ROADMAP.md); `bun run cli roadmap --root .` recomputes it. M1, M3, M4, M6, M7, M8, M10, M11,
-M12, M13, M14 and M15 are complete for their declared scope; M2 and M5 each keep one open item.
+Roadmap: see [roadmap](../ROADMAP.md); `bun run cli roadmap --root .` recomputes it. M1, M2, M3, M4, M6, M7, M8, M9,
+M10, M11, M12, M13, M14 and M15 are complete for their declared scope; M5 keeps one open item.
 
 ## M15
 
@@ -43,8 +43,11 @@ limits of local attestations. Remote qualification remains in M9.
 [M9 native evidence](sessions/m9-native.md) qualifies both generated roles for a local documentation task in Claude Code
 and explicitly registered Codex agents. A fresh reviewer rejected a deliberately incorrect descendant. Across two Claude
 pairs, compact used 4.5% more processed tokens overall. Two scripted Claude code pairs saved 12.2% including negative
-controls. The 30% target was missed. Both heads of the private pilot PR passed review and CI. GitHub plan restrictions
-block protected auto-merge.
+controls. The 30% target was missed. Both heads of the private pilot PR passed review and CI. The separate authorized
+public pilot rejected a stale head and merged the reviewed replacement under strict checks.
+
+The [quantity benchmark](sessions/quantity-benchmark.md) passed all four positive reviews and caught all four controls.
+Summary used 8.8% more tokens for fixes plus review. Keep defaults unchanged.
 
 ## Technical assessment
 
@@ -79,13 +82,11 @@ independent review ([M6](sessions/archive/documentation-design-independent-revie
 [Supabase](sessions/archive/supabase-saas-review.md)). PRs #1–#4 were merged into `main` on 2026-11-12/13 (last merge
 `7255f32`); no deployment was performed.
 
-Open from earlier scope: M2 native Antigravity qualification (absent locally; Claude has bounded evidence, see
-[Claude qualification](sessions/archive/m2-claude-native.md)); M5 Agile Factory Next pilot, whose reviewed patch still
-needs a target PR decision and PR/browser/accessibility gates ([pilot](sessions/archive/m5-application-pilot.md)).
+[Antigravity CLI](sessions/m2-antigravity.md) passed native discovery. The
+[M5 pilot](sessions/archive/m5-application-pilot.md) has branch and PR authorization. Target checks are in progress.
 
 ## Next
 
-1. Collect the [M15 measures](sessions/m15-improvement.md) on future authorized deliveries. M2 still needs native
-   Antigravity qualification.
-2. Codex child usage remains unknown. Resume protected auto-merge on a private remote supporting required checks.
-3. Present the reviewed AF Next patch for a target PR-publication decision; finish its required gates.
+1. Collect the [M15 measures](sessions/m15-improvement.md) on future authorized deliveries.
+2. Codex child usage remains unknown. Repeat paired trials across more defect classes before changing defaults.
+3. Finish the authorized AF Next PR checks without merging or deploying.

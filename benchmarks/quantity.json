@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "framework": {
+    "version": "0.1.0"
+  },
+  "project": {
+    "name": "demo",
+    "domain": "business-application",
+    "delivery": [
+      "source"
+    ],
+    "layout": "single-package",
+    "documentationLanguage": "en",
+    "codeLanguage": "en"
+  },
+  "harnesses": [
+    "codex",
+    "claude-code"
+  ],
+  "components": {
+    "main": {
+      "path": ".",
+      "surface": "cli",
+      "stack": [
+        "typescript"
+      ],
+      "profiles": [
+        {
+          "id": "surface-library-cli",
+          "version": "0.1.0",
+          "scope": "component:main"
+        }
+      ],
+      "settings": {}
+    }
+  },
+  "execution": {
+    "mode": "orchestrated",
+    "maxParallel": 2,
+    "nativeEntryPoints": true
+  },
+  "delivery": {
+    "integration": "pr",
+    "base": "main"
+  },
+  "profiles": [],
+  "capabilities": [],
+  "integrations": {
+    "tracker": null,
+    "ci": null
+  },
+  "workflow": {
+    "feature": "reviewed-slice",
+    "bugfix": "reproduce-fix-verify",
+    "docs": "documentation-change",
+    "research": "investigation",
+    "release": "release-readiness"
+  },
+  "review": {
+    "independent": "required",
+    "external": {
+      "provider": null,
+      "policy": "disabled"
+    }
+  },
+  "state": {
+    "current": "docs/STATUS.md",
+    "roadmap": "ROADMAP.md",
+    "decisions": "docs/adr",
+    "evidence": "docs/sessions",
+    "map": "REPO_GRAPH.md",
+    "tasks": "docs/tasks.json"
+  },
+  "context": {
+    "statusTargetBytes": 8000,
+    "statusWarningBytes": 10000,
+    "skillLoading": "on-demand"
+  },
+  "commands": {},
+  "environments": {},
+  "gates": [],
+  "overrides": [],
+  "approvals": [
+    {
+      "id": "publish",
+      "scope": "project",
+      "applicability": {
+        "components": [],
+        "paths": [],
+        "tasks": [
+          "release"
+        ]
+      },
+      "policy": "required",
+      "authority": "project owner"
+    }
+  ],
+  "presets": [],
+  "localProfiles": []
+}
