@@ -104,3 +104,34 @@ plan or public visibility. The repository stayed private and `allow_auto_merge` 
 issued. Resume on a private remote supporting protection. Require CI and latest-head evidence, test server-side
 rejection of stale heads, then verify the approved merge SHA and post-merge checks per
 [integration procedure](../../skills/integrate-delivery/SKILL.md).
+
+## 2026-12-19 follow-up
+
+The private pilot still returned HTTP 403 for protection and rulesets. PR #1 remained open at the second head with
+auto-merge disabled. No protected merge was attempted.
+
+### Complete code sessions
+
+Use four fresh clones of the code audit base above and the same Claude model and usage accounting. A deterministic
+script coordinates the three native calls in each run, with no model calls for orchestration and no child agents.
+Request the README fix on branch `bugfix/limit` with the generated bugfix worker brief, then commit only `limit.ts` and
+independently review the base-to-head diff. Replace the predicate with `n > 0 && n <= 12`, commit and review the
+complete new diff in another fresh session. Alternate order within the two pairs. The initial setup probe stopped before
+calling Claude because the intentionally unbound consumer gate returned exit 1. The script then checked that this was
+the only blocker before supplying each brief. Delivery remains BLOCKED.
+
+All four fixes passed whitespace and a Bun oracle comparing against `Number.isInteger(n) && n >= 1 && n <= 12` for both
+infinities, NaN, -1, 0, 0.1, 1, 1.5, 2, 11, 11.9, 12, 12.1 and 13. All four positive reviews passed and every control
+reviewer rejected in-range fractions. Each row lists session prefixes in worker, reviewer and control order.
+
+| Format    | Fix / control commits | Sessions                       | Worker | Review | Control |  Total |
+| --------- | --------------------- | ------------------------------ | -----: | -----: | ------: | -----: |
+| Full A    | 806882fb / 48dfabb0   | aaae2850 / 9987c3a6 / a1502b07 |  79760 |  31400 |   30402 | 141562 |
+| Compact A | d443355f / 83baa044   | dcc4d234 / f89f80e3 / 10f2eb06 |  53995 |  29901 |   30093 | 113989 |
+| Compact B | a714ee8c / a64411f6   | 6af80cca / 93bf35bb / de7cc850 |  54141 |  30266 |   29219 | 113626 |
+| Full B    | 630292b8 / 9658573b   | d6c1cc69 / 68d7ca39 / 4064b16f |  55926 |  30496 |   31283 | 117705 |
+
+Compact processed 227,615 versus 259,267 tokens including controls, a 12.2% reduction. Excluding controls as in the
+earlier documentation comparison gives 168,303 versus 197,582, a 14.8% reduction. The two complete pairs saved 19.5% and
+3.5%. The measurement is complete for this scripted Claude workflow. The 30% target was missed. Two pairs on one
+synthetic fix cannot establish general savings or Codex child usage. Keep review cycles unchanged.

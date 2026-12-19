@@ -1,5 +1,5 @@
 import {canonical, digest, requireThat as req, type Document} from './io';
-import {touches} from './compose';
+import {overlapsScope, touches} from './compose';
 import type {Plan} from './lifecycle';
 
 export function planView(plan: Plan, file?: string) {
@@ -29,23 +29,42 @@ const firstSkill: Record<string, string | null> = {
 export function brief(config: Document, effective: Document, report: Document, role: string,
   task: Document | undefined, tasks: Document[], affected: string[]) {
   // A directory assignment cannot establish the complete set of affected files.
-  const relevant = ({scope}: Document) => !affected.length || scope === 'project' ||
-    affected.some(p => touches(p, config.components[scope.slice(10)].path));
+  const relevant = ({scope}: Document) => report.routing?.level === 'critical' || !affected.length || scope === 'project' ||
+    affected.some(p => {
+      const root = config.components[scope.slice(10)].path;
+      return report.routing ? overlapsScope(p, root) : touches(p, root);
+    });
   const assignments = tasks.map(({id, stage, dependsOn, paths, candidate}) => ({id, stage, dependsOn, paths, candidate}));
   const principal = role === 'principal', reviewer = role === 'reviewer';
+  const dependencies = assignments.filter(t => task?.dependsOn.includes(t.id));
+  const ledger = principal ? (report.routing?.level === 'light' ? assignments.filter(t =>
+    t.id === task?.id || dependencies.includes(t)) : assignments) : reviewer ? undefined : dependencies;
   const assignment = reviewer && task ? {
     id: task.id, kind: task.kind, title: task.title, acceptance: task.acceptance, paths: task.paths,
     candidate: task.candidate, evidence: task.evidence,
   } : task;
   const {current, map, decisions, evidence} = config.state;
   return {
-    role, task: assignment, kind: task?.kind ?? 'feature', affected, execution: effective.execution, delivery: effective.delivery,
+    ...(report.routing ? {routing: report.routing} : {}), role, task: assignment, kind: task?.kind ?? 'feature', affected, execution: effective.execution, delivery: effective.delivery,
     route: task ? config.workflow[task.kind] : config.workflow.feature,
     state: principal ? config.state : {map, decisions, evidence, current: reviewer ? undefined : current},
-    ledger: principal ? assignments : reviewer ? undefined : assignments.filter(t => task?.dependsOn.includes(t.id)),
+    ledger,
     skill: principal && effective.execution.mode === 'orchestrated' ? 'orchestrate-delivery' :
       reviewer ? 'review-change' : firstSkill[task?.kind ?? 'feature'],
     rules: effective.rules.filter(relevant), prerequisites: report.prerequisites.filter(relevant),
     gates: relevantGates(report.gates), findings: report.findings, completion: false, commandsExecuted: [],
   };
+}
+
+// The caller owns the cache. Only reuse the exact role projection, never a verdict or a conversation.
+export function contextSummary(view: Document, inputs: Document, reuse?: string, reusable = true) {
+  req(reuse === undefined || /^[a-f0-9]{64}$/.test(reuse), 'invalid-context-id');
+  const gates = Object.fromEntries(Object.entries(view.gates as Document).map(([key, gate]) => {
+    const {origins, clauses, scope, id, ...detail} = gate;
+    return [key, detail];
+  }));
+  const summary = {...view, gates};
+  const contextId = digest(canonical({summary, inputs}));
+  if (reusable && reuse === contextId) return {contextId, reused: true, role: view.role, findings: view.findings, completion: false};
+  return {...summary, contextId, reused: false};
 }

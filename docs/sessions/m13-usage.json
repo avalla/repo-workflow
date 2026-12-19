@@ -1,0 +1,15 @@
+[
+  {"id": "script", "role": "principal", "children": ["full4-worker-20cfb15a", "full4-review-eb79897c", "full4-control-345172b1", "summary4-worker-2dd313ee", "summary4-review-5d8b8173", "summary4-control-81e25cab", "summary5-worker-b4672854", "summary5-review-a99490c3", "summary5-control-32754b02", "full5-worker-8faf731d", "full5-review-02c19bf9", "full5-control-2323d733"], "accounting": "exclusive", "input": 0, "cacheRead": 0, "cacheWrite": 0, "output": 0, "toolTurns": 0, "retries": 0},
+  {"id": "full4-worker-20cfb15a", "role": "worker", "children": [], "accounting": "exclusive", "input": 6, "cacheRead": 30325, "cacheWrite": 24449, "output": 961, "toolTurns": 2, "retries": 0},
+  {"id": "full4-review-eb79897c", "role": "reviewer", "children": [], "accounting": "exclusive", "input": 6, "cacheRead": 29621, "cacheWrite": 24726, "output": 1029, "toolTurns": 2, "retries": 0},
+  {"id": "full4-control-345172b1", "role": "reviewer", "children": [], "accounting": "exclusive", "input": 4, "cacheRead": 8347, "cacheWrite": 22259, "output": 1053, "toolTurns": 1, "retries": 0},
+  {"id": "summary4-worker-2dd313ee", "role": "worker", "children": [], "accounting": "exclusive", "input": 6, "cacheRead": 31308, "cacheWrite": 20728, "output": 942, "toolTurns": 2, "retries": 0},
+  {"id": "summary4-review-5d8b8173", "role": "reviewer", "children": [], "accounting": "exclusive", "input": 4, "cacheRead": 7478, "cacheWrite": 21180, "output": 915, "toolTurns": 1, "retries": 0},
+  {"id": "summary4-control-81e25cab", "role": "reviewer", "children": [], "accounting": "exclusive", "input": 4, "cacheRead": 7476, "cacheWrite": 21053, "output": 923, "toolTurns": 1, "retries": 0},
+  {"id": "summary5-worker-b4672854", "role": "worker", "children": [], "accounting": "exclusive", "input": 10, "cacheRead": 77148, "cacheWrite": 20622, "output": 1001, "toolTurns": 4, "retries": 0},
+  {"id": "summary5-review-a99490c3", "role": "reviewer", "children": [], "accounting": "exclusive", "input": 4, "cacheRead": 7471, "cacheWrite": 21022, "output": 834, "toolTurns": 1, "retries": 0},
+  {"id": "summary5-control-32754b02", "role": "reviewer", "children": [], "accounting": "exclusive", "input": 4, "cacheRead": 7472, "cacheWrite": 21238, "output": 934, "toolTurns": 1, "retries": 0},
+  {"id": "full5-worker-8faf731d", "role": "worker", "children": [], "accounting": "exclusive", "input": 6, "cacheRead": 33087, "cacheWrite": 21706, "output": 968, "toolTurns": 2, "retries": 0},
+  {"id": "full5-review-02c19bf9", "role": "reviewer", "children": [], "accounting": "exclusive", "input": 4, "cacheRead": 8347, "cacheWrite": 22055, "output": 1002, "toolTurns": 1, "retries": 0},
+  {"id": "full5-control-2323d733", "role": "reviewer", "children": [], "accounting": "exclusive", "input": 6, "cacheRead": 31922, "cacheWrite": 22321, "output": 980, "toolTurns": 2, "retries": 0}
+]

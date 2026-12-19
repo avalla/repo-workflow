@@ -1,7 +1,40 @@
 # Current status
 
-Roadmap: see [roadmap](../ROADMAP.md); `bun run cli roadmap --root .` recomputes it. M1, M3, M4, M6, M7 and M8 are
-complete for their declared scope; M2 and M5 each keep one open item.
+Roadmap: see [roadmap](../ROADMAP.md); `bun run cli roadmap --root .` recomputes it. M1, M3, M4, M6, M7, M8, M10, M11,
+M12, M13, M14 and M15 are complete for their declared scope; M2 and M5 each keep one open item.
+
+## M15
+
+[Matched regression evidence](sessions/m15-improvement.md) retained both historical reproductions and excluded six
+synthetic false positives. The investigation procedure now records matching test identities and failure symptoms.
+Delivery metrics still need a prospective cohort.
+
+## M14
+
+[Local qualification](sessions/m14-qualification.md) covers historical Agile Factory Next and Ledgerly slices, isolated
+PostgreSQL recovery and a browser component check. No source adoption or delivery. Whole-session costs remain unknown.
+
+## M13
+
+[Context reuse and accounting](sessions/m13-context.md) are opt-in. Two paired trials saved 5.4% including controls and
+used 6.2% more tokens without controls. Keep the default brief and all review gates unchanged.
+
+## M12
+
+[Feature specifications](VERIFY.md#feature-specifications) connect tasks to acceptance criteria, technical evidence and
+independent review. The [local handoff exercise](sessions/m12-specification.md) covers a revised requirement, abandoned
+work and missing coverage.
+
+## M11
+
+[Adaptive routing](sessions/m11-routing.md) is opt-in. The highest applicable risk guides context, delegation and
+review. Gate checks remain independent of the level.
+
+## M10
+
+[Local verification](VERIFY.md) checks the candidate, scoped evidence and proposed delivery stage without changing the
+ledger or running project commands. [M10 evidence](sessions/m10-verification.md) covers all three delivery modes and the
+limits of local attestations. Remote qualification remains in M9.
 
 ## M8 and M9
 
@@ -9,8 +42,9 @@ complete for their declared scope; M2 and M5 each keep one open item.
 54 local tests passed and [independent re-review](sessions/m8-review.md) resolved M8-R1.
 [M9 native evidence](sessions/m9-native.md) qualifies both generated roles for a local documentation task in Claude Code
 and explicitly registered Codex agents. A fresh reviewer rejected a deliberately incorrect descendant. Across two Claude
-pairs, compact used 4.5% more processed tokens overall. The 30% target remains unverified. Both heads of the private
-pilot PR passed review and CI. GitHub plan restrictions block protected auto-merge.
+pairs, compact used 4.5% more processed tokens overall. Two scripted Claude code pairs saved 12.2% including negative
+controls. The 30% target was missed. Both heads of the private pilot PR passed review and CI. GitHub plan restrictions
+block protected auto-merge.
 
 ## Technical assessment
 
@@ -51,7 +85,7 @@ needs a target PR decision and PR/browser/accessibility gates ([pilot](sessions/
 
 ## Next
 
-1. Measure full M9 code sessions including child agents. Resume protected auto-merge on a private remote supporting
-   required checks.
-2. Present the reviewed AF Next patch for a target PR-publication decision; finish its required gates.
-3. Complete native Antigravity qualification when available.
+1. Collect the [M15 measures](sessions/m15-improvement.md) on future authorized deliveries. M2 still needs native
+   Antigravity qualification.
+2. Codex child usage remains unknown. Resume protected auto-merge on a private remote supporting required checks.
+3. Present the reviewed AF Next patch for a target PR-publication decision; finish its required gates.

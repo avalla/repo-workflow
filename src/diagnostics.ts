@@ -89,10 +89,13 @@ function checkout(root: string, worktree: string | null) {
 }
 
 // Validates the orchestration ledger: schema, references, cycles, path ownership and parallel limits (F2).
-export function readLedger(target: Inputs, source: Inputs, file: string, execution: Document): {tasks: Document[], findings: Finding[]} {
+export function readLedger(target: Inputs, source: Inputs, file: string, execution: Document): {tasks: Document[], findings: Finding[], features?: Document[]} {
   if (!fs.existsSync(target.track(file))) return {tasks: [], findings: [{code: 'task-ledger-missing:' + file, result: execution.mode === 'orchestrated' ? 'BLOCKED' : 'WARNING'}]};
   const ledger = target.json(file); validate(source, 'tasks', ledger);
-  const findings: Finding[] = [], tasks: Document[] = ledger.tasks, ids = new Map(tasks.map(t => [t.id, t]));
+  return {...checkLedger(target.root, ledger.tasks, execution), features: ledger.features};
+}
+export function checkLedger(root: string, tasks: Document[], execution: Document) {
+  const findings: Finding[] = [], ids = new Map(tasks.map(t => [t.id, t]));
   if (ids.size !== tasks.length) findings.push({code: 'task-duplicate-id', result: 'BLOCKED'});
   for (const t of tasks) for (const d of t.dependsOn) if (!ids.has(d) || d === t.id) findings.push({code: `task-unknown-dependency:${t.id}:${d}`, result: 'BLOCKED'});
   const state = new Map<string, number>();
@@ -106,7 +109,7 @@ export function readLedger(target: Inputs, source: Inputs, file: string, executi
     const [a, b] = [active[i], active[j]];
     if (a.paths.some((p: string) => b.paths.some((q: string) => overlaps(p, q)))) findings.push({code: `task-path-overlap:${a.id}:${b.id}`, result: 'BLOCKED'});
     // Disjoint paths are not enough: two writers in one checkout share the index and commits.
-    if (CHECKOUT.includes(a.stage) && CHECKOUT.includes(b.stage) && (checkout(target.root, a.worktree) === checkout(target.root, b.worktree) || a.branch && a.branch === b.branch))
+    if (CHECKOUT.includes(a.stage) && CHECKOUT.includes(b.stage) && (checkout(root, a.worktree) === checkout(root, b.worktree) || a.branch && a.branch === b.branch))
       findings.push({code: `task-worktree-shared:${a.id}:${b.id}`, result: 'BLOCKED'});
   }
   // Integration is serial: each integration assumes the base it just updated from is current (Codex X3).

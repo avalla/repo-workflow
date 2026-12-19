@@ -1,6 +1,6 @@
 # Roadmap
 
-Progress: **93% — 52/56 checklist items complete; 6/9 milestones complete.** Items have equal weight; this measures
+Progress: **96% — 77/80 checklist items complete; 12/15 milestones complete.** Items have equal weight; this measures
 completed scope, not effort, time or delivery certification. Count only checked items below. Round
 `100 × completed / total` to the nearest whole percent. Blocked or unverified items stay unchecked; update counts
 whenever scope or evidence changes.
@@ -15,7 +15,13 @@ whenever scope or evidence changes.
 | M6 — documentation and design requirements         | 2/2   | 100%     | Independently reviewed; PRs #2 and #4 merged         |
 | M7 — configurable agentic delivery                 | 16/16 | 100%     | PR pilot completed in M9                             |
 | M8 — context efficiency and reliable orchestration | 6/6   | 100%     | Local scope verified                                 |
-| M9 — native qualification and delivery pilots      | 2/4   | 50%      | PR verified, protected auto-merge blocked            |
+| M9 — native qualification and delivery pilots      | 3/4   | 75%      | Measured, protected auto-merge blocked               |
+| M10 — Deterministic Delivery Gates                 | 4/4   | 100%     | Local verification tested                            |
+| M11 — Adaptive Workflow                            | 4/4   | 100%     | Local routing verified                               |
+| M12 — Specification-Driven Development             | 4/4   | 100%     | Local specification handoff verified                 |
+| M13 — Context and Token Optimization               | 4/4   | 100%     | Measured, defaults unchanged                         |
+| M14 — Real Project Qualification                   | 4/4   | 100%     | Bounded local replay complete                        |
+| M15 — Continuous Improvement                       | 4/4   | 100%     | Matched regression evidence                          |
 
 ## Milestone 1 — contracts and extracted content
 
@@ -240,5 +246,76 @@ repositories.
       invalidation on a changed head.
 - [ ] Exercise protected auto-merge on a disposable remote with owner approval, stale-head rejection, required CI and a
       verified merge commit. Record missing authority as BLOCKED.
-- [ ] Measure complete native sessions against a 30% reduction target and tune review cycles only with evidence of
+- [x] Measure complete native sessions against a 30% reduction target and tune review cycles only with evidence of
       equivalent quality.
+
+## Milestone 10 — Deterministic Delivery Gates
+
+- [x] Define how evidence identifies the base, candidate, affected files and applicable policy. Cover dirty trees, new
+      files and deletions.
+- [x] Add a read-only CLI verification command with machine-readable per-gate results and documented exit codes.
+      Missing, stale or conflicting required evidence must prevent readiness.
+- [x] Validate ledger transitions against the current candidate, independent review, configured external review, owner
+      approvals and exact-head CI as applicable to the delivery mode.
+- [x] Test changed heads and bases, wrong-candidate reports, missing approvals and queued or skipped checks alongside
+      valid cases. Verification must never run project commands or authorize delivery.
+
+## Milestone 11 — Adaptive Workflow
+
+- [x] Define deterministic Light, Standard and Critical routing using task kind, affected paths and project policy.
+      Escalate ambiguous or mixed-risk changes conservatively.
+- [x] Expose the selected level and reasons in diagnostics and role briefs. Preserve existing behavior for projects
+      without a routing policy.
+- [x] Vary context, delegation and review scope by risk while retaining every applicable required gate, approval and
+      independent review.
+- [x] Test documentation, ordinary features, authentication, payment and migration changes. Verify that narrowing the
+      brief cannot downgrade mandatory checks.
+
+## Milestone 12 — Specification-Driven Development
+
+- [x] Provide a bounded feature specification covering user need, scope, exclusions, acceptance criteria, edge cases,
+      compatibility and rollback where applicable.
+- [x] Identify unresolved decisions before implementation and record who can resolve them. Keep confirmed requirements
+      distinct from assumptions.
+- [x] Trace each criterion to its tasks, verification evidence and review outcome. Surface missing coverage and
+      invalidate affected evidence when requirements change.
+- [x] Exercise a feature from specification through handoff, including a changed requirement and an uncovered criterion.
+      Verify that incomplete coverage remains visible.
+
+## Milestone 13 — Context and Token Optimization
+
+- [x] Measure input, cache reads and writes, output, tool turns and retries across principal, workers and reviewers.
+      Flag missing child usage and avoid double counting.
+- [x] Reuse unchanged context by content identity, invalidating it when relevant inputs, dependencies or policy change.
+      Keep reviewer context independent.
+- [x] Generate deterministic summaries and scope repeat reviews to affected behavior. Fall back to full review when
+      impact is uncertain.
+- [x] Compare repeated matched tasks against the M9 baseline and 30% target. Report variability, cost per accepted
+      change, missed defects and rework before changing defaults.
+
+[M13 measurements and limitations](docs/sessions/m13-context.md)
+
+## Milestone 14 — Real Project Qualification
+
+- [x] Define reproducible baselines, acceptance checks, permissions and recovery steps for each authorized project.
+      Separate synthetic fixtures from real application evidence.
+- [x] Exercise a bounded bugfix, a frontend change and a cross-layer feature with applicable regression, UI and
+      accessibility checks.
+- [x] Verify migration rollback and refactoring compatibility in isolated environments. Exercise intermittent failures,
+      interrupted sessions and conflicting workers.
+- [x] Publish a qualification matrix by project and scenario with candidate identities, independent reviews, quality,
+      cost, recovery outcomes and untested boundaries.
+
+[M14 qualification matrix and probes](docs/sessions/m14-qualification.md)
+
+## Milestone 15 — Continuous Improvement
+
+- [x] Define comparable measures for escaped defects, rework, review iterations, delivery time and tokens per accepted
+      change using the M14 evidence.
+- [x] Turn recurring failures into reproducible regression cases linked to the responsible contract or procedure.
+- [x] Trial one workflow adjustment against a recorded baseline with explicit quality thresholds, independent review and
+      a rollback decision.
+- [x] Document the outcome and update versioned guidance only for supported changes. Verify that upgrades preserve
+      project-owned policy and evidence.
+
+[M15 measures and trial](docs/sessions/m15-improvement.md)

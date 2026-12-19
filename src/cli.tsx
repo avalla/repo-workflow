@@ -3,8 +3,12 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import {parseArgs} from 'node:util';
 import {canonical, checked, decode, Inputs, requireThat as req, type Document} from './io';
-import {driftFindings, readLedger, prArgv, prState, roadmapReport} from './diagnostics';
-import {brief, planView, relevantGates} from './views';
+import {driftFindings, readLedger, prArgv, prState, roadmapReport, type Finding} from './diagnostics';
+import {usage} from './usage';
+import {brief, contextSummary, planView, relevantGates} from './views';
+import {verify as verifyTransition} from './verify';
+import {specification} from './specification';
+import {routing} from './routing';
 import {gateReport} from './compose';
 import {apply, configuration, plan, readLock, recover, type Operation, type Plan} from './lifecycle';
 import {block, policyFiles} from './render';
@@ -12,13 +16,16 @@ import {initialize, interactiveInit} from './init';
 
 export function inspect(root: string, task = 'feature', affected: string[] = []) {
   const {config, effective} = configuration(root);
-  return {project: config.project, execution: effective.execution, delivery: effective.delivery, harnesses: [...config.harnesses].sort(), profiles: effective.profiles.map(({id, version, scope, origins}: Document) => ({id, version, scope, origins})),
+  return {...routing(config, task, affected), project: config.project, execution: effective.execution, delivery: effective.delivery, harnesses: [...config.harnesses].sort(), profiles: effective.profiles.map(({id, version, scope, origins}: Document) => ({id, version, scope, origins})),
     rules: effective.rules, diagnostics: effective.diagnostics, workflow: config.workflow[task], gates: gateReport(effective, config, task, affected), completion: false, commandsExecuted: []};
 }
 export function roadmap(root: string, file?: string) {
   const target = new Inputs(path.resolve(root));
   const name = file ?? (fs.existsSync(target.track('.repo-workflow.json')) ? configuration(root).config.state.roadmap : 'ROADMAP.md');
   return {file: name, ...roadmapReport(target.text(name)), commandsExecuted: []};
+}
+export function verify(root: string, checkout: string, id: string, to: string) {
+  return verifyTransition(root, checkout, id, to, diagnose);
 }
 export function doctor(root: string, task = 'feature', affected: string[] = [], remote = false) {
   return diagnose(configuration(root), task, affected, remote);
@@ -27,23 +34,33 @@ type Project = ReturnType<typeof configuration>;
 function ledger({config, target, source, effective}: Project) {
   return config.state.tasks ? readLedger(target, source, config.state.tasks, effective.execution) : undefined;
 }
-export function context(root: string, role: string, id?: string, affected: string[] = []) {
+export function context(root: string, role: string, id?: string, affected: string[] = [], summary = false, reuse?: string): Document {
   req(['principal', 'worker', 'reviewer'].includes(role), 'invalid-role');
   req(id || (role === 'principal' && id === undefined), 'task-id-required');
   const project = configuration(root), data = ledger(project), tasks = data?.tasks ?? [];
   const matches = tasks.filter(t => t.id === id);
   req(id === undefined || matches.length === 1, 'unknown-or-ambiguous-task');
   const task = matches[0];
-  const report = diagnose(project, task?.kind ?? 'feature', affected, false, data);
+  const scope = project.config.routing && affected.length && task ? [...new Set<string>([...affected, ...task.paths])] : affected;
+  const report = diagnose(project, task?.kind ?? 'feature', scope, false, data, task);
   if (role === 'reviewer' && !task.candidate) report.findings.push({code: 'missing-review-candidate:' + task.id, result: 'BLOCKED'});
-  return brief(project.config, project.effective, report, role, task, tasks, affected);
+  const view = {...brief(project.config, project.effective, report, role, task, tasks, scope),
+    ...(report.specification ? {specification: report.specification} : {})};
+  if (!summary) return view;
+  // Include all observed ledger and policy files, even inputs omitted from a role's projection.
+  const {target, source} = project;
+  for (const name of [...scope, project.config.state.map]) target.track(name);
+  const reusable = scope.length > 0 && scope.every(name => target.reads[name].kind === 'file');
+  return contextSummary(view, {root: target.root, project: target.reads, source: source.reads,
+    config: project.config, policy: project.effective}, reuse, reusable);
 }
-function diagnose(project: Project, task: string, affected: string[], remote: boolean, data = ledger(project)) {
+function diagnose(project: Project, task: string, affected: string[], remote: boolean, data = ledger(project), assignment?: Document) {
   const {config, effective, target, source} = project;
-  const findings: {code: string; result: string}[] = effective.diagnostics.map((code: string) => ({code, result: 'BLOCKED'}));
+  const findings: Finding[] = effective.diagnostics.map((code: string) => ({code, result: 'BLOCKED'}));
   if (fs.existsSync(target.track(config.state.roadmap))) findings.push(...roadmapReport(target.text(config.state.roadmap), false).findings);
   if (data) findings.push(...data.findings);
   else if (effective.execution.mode === 'orchestrated') findings.push({code: 'task-ledger-not-configured', result: 'BLOCKED'});
+  const feature = data && specification(data.features ?? [], data.tasks, findings, effective.gates, assignment);
   // Remote lookups are diagnostic reads, reported so a remote run is distinguishable from a local one (Codex X7).
   const lookups: string[][] = [];
   findings.push(...driftFindings(target, [config.state.current, config.state.roadmap], ['AGENTS.md', 'CLAUDE.md'], remote,
@@ -79,13 +96,14 @@ function diagnose(project: Project, task: string, affected: string[], remote: bo
     if (fs.existsSync(checked(target.root, '.repo-workflow/transactions/active'))) findings.push({code: 'active-transaction', result: 'BLOCKED'});
     if (fs.existsSync(checked(target.root, '.repo-workflow/transactions/recovery-owner'))) findings.push({code: 'recovery-in-progress', result: 'BLOCKED'});
   }
-  return {findings, gates, prerequisites: effective.profiles.flatMap((p: Document) => p.profile.policy.prerequisites.map((requirement: string) => ({scope: p.scope, requirement, result: 'UNKNOWN'}))), completion: false, commandsExecuted: [], diagnosticLookups: lookups,
+  return {...(assignment && feature ? {specification: feature} : {}), ...routing(config, task, affected), findings, gates, prerequisites: effective.profiles.flatMap((p: Document) => p.profile.policy.prerequisites.map((requirement: string) => ({scope: p.scope, requirement, result: 'UNKNOWN'}))), completion: false, commandsExecuted: [], diagnosticLookups: lookups,
     discovery: (lookups.length ? 'filesystem contract plus read-only GitHub PR state' : 'filesystem contract only') + '; native harness execution is separate evidence'};
 }
 const HELP = `Repo Workflow (Bun) — local workflow configuration; never executes configured commands
 
 init       --root <new-or-existing-folder> [--from <config.json>] [--dry-run]
 inspect    --root <folder> [--task feature|bugfix|docs|research|release] [--affected <path>]...
+usage      --file <exclusive-usage.json>
 context    --root <folder> --role principal|worker|reviewer [--task <ledger-id>] [--affected <path>]...
 plan       --root <folder> [--operation install|update|migrate|uninstall] [--summary | --file <path>]
 update     --root <folder>   (prints update plan; does not apply)
@@ -94,10 +112,12 @@ uninstall  --root <folder>   (prints uninstall plan; does not apply)
 apply      --root <folder> --plan <reviewed-plan.json>
 recover    --root <folder> --transaction <id> --direction resume|rollback
 doctor     --root <folder> [--task <task>] [--affected <path>]... [--remote]
+verify     --root <coordination-folder> --checkout <candidate-folder> --task <ledger-id> --to <stage>
 roadmap    --root <folder> [--file <roadmap.md>]   (recomputes checklist progress)
 
 --compact emits lossless single-line JSON. --full is the default.
 --summary selects relevant gates for inspect/doctor or a review-only manifest for plans.
+context --summary [--reuse <contextId>] omits gate provenance and supports local reuse.
 Context requires a ledger ID except for principal (default feature route).
 --remote lets doctor read cited GitHub PR states with gh; without it that check is NOT RUN.
 
@@ -107,7 +127,7 @@ Exit codes: 0 successful, 1 conflicts/blocked diagnostics, 2 invalid input or fa
 export async function main(argv = process.argv.slice(2)) {
   try {
     const {values, positionals} = parseArgs({args: argv, allowPositionals: true, strict: true, options: {
-      root: {type: 'string', default: '.'}, plan: {type: 'string'}, task: {type: 'string'}, role: {type: 'string'},
+      reuse: {type: 'string'}, checkout: {type: 'string'}, to: {type: 'string'}, root: {type: 'string', default: '.'}, plan: {type: 'string'}, task: {type: 'string'}, role: {type: 'string'},
       compact: {type: 'boolean'}, summary: {type: 'boolean'}, full: {type: 'boolean'},
       affected: {type: 'string', multiple: true, default: []}, operation: {type: 'string', default: 'install'},
       transaction: {type: 'string'}, direction: {type: 'string'}, from: {type: 'string'},
@@ -118,17 +138,23 @@ export async function main(argv = process.argv.slice(2)) {
     req(positionals.length === 1, 'one-operation-required'); const operation = positionals[0];
     const planning = ['plan', 'update', 'migrate', 'uninstall'].includes(operation);
     req(values.plan === undefined || operation === 'apply', 'unsupported-plan-input');
-    req(!values.summary || planning || ['inspect', 'doctor'].includes(operation), 'unsupported-summary');
-    req(values.file === undefined || planning || operation === 'roadmap', 'unsupported-file');
+    req(values.reuse === undefined || operation === 'context' && values.summary, 'unsupported-reuse');
+    req(!values.summary || planning || ['context', 'inspect', 'doctor'].includes(operation), 'unsupported-summary');
+    req(values.file === undefined || planning || operation === 'roadmap' || operation === 'usage', 'unsupported-file');
     req(!(planning && values.file !== undefined && values.summary) &&
       !(values.full && (values.summary || planning && values.file !== undefined)), 'conflicting-views');
     req(values.role === undefined || operation === 'context', 'unsupported-role');
-    req(operation === 'context' || ['feature', 'bugfix', 'docs', 'research', 'release'].includes(values.task ?? 'feature'), 'invalid-task');
+    req(operation === 'verify' || values.checkout === undefined && values.to === undefined, 'unsupported-transition');
+    req(operation === 'verify' || operation === 'context' || ['feature', 'bugfix', 'docs', 'research', 'release'].includes(values.task ?? 'feature'), 'invalid-task');
     let result: any;
     switch (operation) {
       case 'init': result = values.from ? initialize(values.root, decode(fs.readFileSync(values.from)), values['dry-run']) :
         (req(!values['dry-run'], 'dry-run-requires-from'), await interactiveInit(values.root)); break;
-      case 'context': result = context(values.root, values.role ?? '', values.task, values.affected); break;
+      case 'verify':
+        req(values.checkout && values.task && values.to && !values.remote && !values.affected.length, 'verify-requires-checkout-task-and-to');
+        result = verify(values.root, values.checkout, values.task, values.to); break;
+      case 'usage': req(values.file, 'usage-requires-file'); result = usage(decode(fs.readFileSync(values.file))); break;
+      case 'context': result = context(values.root, values.role ?? '', values.task, values.affected, values.summary, values.reuse); break;
       case 'inspect': result = inspect(values.root, values.task, values.affected); break;
       case 'doctor': result = doctor(values.root, values.task, values.affected, values.remote); break;
       case 'roadmap': result = roadmap(values.root, values.file); break;
@@ -139,7 +165,7 @@ export async function main(argv = process.argv.slice(2)) {
       default: throw new Error('unknown-operation: ' + operation);
     }
     if (planning && (values.summary || values.file !== undefined)) result = planView(result, values.file);
-    else if (values.summary) result = {...result, gates: relevantGates(result.gates)};
+    else if (values.summary && operation !== 'context') result = {...result, gates: relevantGates(result.gates)};
     process.stdout.write(values.compact ? JSON.stringify(result) + '\n' : canonical(result));
     return result.conflicts?.length || result.findings?.some((f: Document) => f.result === 'BLOCKED') ? 1 : 0;
   } catch (e) {process.stderr.write(canonical({error: e instanceof Error ? e.message : String(e)})); return 2;}

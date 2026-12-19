@@ -168,6 +168,31 @@ test('update preserves local-only modifications, project memory and deletions', 
   expect(text(root, '.repo-workflow/core/POLICY.md')).toBe('locally customized'); expect(text(root, 'docs/STATUS.md')).toBe('my progress');
   expect(fs.existsSync(root + '/REPO_GRAPH.md')).toBe(false); expect(text(root, 'AGENTS.md').startsWith('prefix\r\n')).toBe(true);
 });
+test('M15 guidance update preserves project policy, bindings, decisions and evidence', () => {
+  const root = fixture(); install(root);
+  const lock = decode(text(root, '.repo-workflow/lock.json'));
+  const skill = '.agents/skills/repo-workflow-debug-investigation/SKILL.md';
+  const current = text(root, skill);
+  expect(current).toContain('same test identifier');
+  const item = lock.generated.find((entry: any) => entry.path === skill);
+  // Simulate an older generated file on disk and in its three-way baseline.
+  item.base = 'previous investigation procedure\n';
+  item.sha256 = digest(item.base);
+  write(root, skill, item.base);
+  write(root, '.repo-workflow/lock.json', canonical(lock));
+  const owned = {
+    '.repo-workflow.json': text(root, '.repo-workflow.json'),
+    '.repo-workflow/core/POLICY.md': text(root, '.repo-workflow/core/POLICY.md') + '\nLocal approval required.\n',
+    'docs/adr/001-local.md': 'Retain the project policy.\r\n',
+    'docs/sessions/regression.md': 'Control failed as expected.\r\n',
+  };
+  for (const [file, value] of Object.entries(owned)) write(root, file, value);
+  const update = plan(root, 'update');
+  expect(update.conflicts).toEqual([]);
+  apply(update, root);
+  expect(text(root, skill)).toBe(current);
+  for (const [file, value] of Object.entries(owned)) expect(text(root, file)).toBe(value);
+});
 test('real divergent incoming update conflicts; lock baseline stays generated', () => {
   const root = fixture(); install(root); const lock = decode(text(root, '.repo-workflow/lock.json'));
   const item = lock.generated.find((i: any) => i.path === '.repo-workflow/core/POLICY.md'); item.base = 'older release'; item.sha256 = digest(item.base);

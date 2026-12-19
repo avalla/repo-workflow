@@ -18,8 +18,13 @@
 - `src/render.ts`: selected content, managed block and ownership boundaries.
 - `src/lifecycle.ts`: three-way plans, locks, apply, migration, uninstall and recovery.
 - `src/diagnostics.ts`: roadmap progress check, task-ledger validation and drift diagnostics.
+- `src/candidate.ts`: local Git identity, changed paths and checkout integrity.
+- `src/specification.ts` checks feature assignments, open decisions and per-criterion coverage.
+- `src/verify.ts`: scoped evidence and proposed ledger transitions. See [verification](docs/VERIFY.md).
 - `src/init.tsx`: Ink wizard and noninteractive initialization.
-- `src/views.ts`: read-only plan projections and scoped role briefs.
+- `src/routing.ts` computes optional risk guidance for diagnostics, briefs and verification.
+- `src/views.ts` projects plans and role briefs and computes summary identities.
+- `src/usage.ts` validates exclusive invocation trees and totals counters by role.
 - `tests/token-benchmark.ts`: optional fixture output measurements.
 - `src/cli.tsx`: JSON CLI routing and diagnostics.
 - `package.json`, `bun.lock`, `tsconfig.json`: Bun/React/Ink toolchain.

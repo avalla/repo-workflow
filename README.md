@@ -213,6 +213,73 @@ The wizard asks how agents deliver, and the answers become configuration:
 - `execution.nativeEntryPoints`: adds worker/reviewer subagents for `claude-code` (plus a `/repo-workflow-deliver`
   command) and project-scoped custom agents for `codex`.
 
+### Context reuse and usage
+
+Use `context --role worker --task web-fix --affected apps/web/src/main.ts --compact --summary` to omit gate provenance,
+selector clauses and redundant scope and ID fields. Gate keys, decisions, bindings and findings remain. Keep the
+response locally by `contextId`. Supply `--reuse <contextId>` with the same summary command only when that complete
+response is available in the same role context. On `reused: true`, use the stored brief and check current findings.
+Otherwise replace it. Omit both flags for full detail.
+
+The key covers the root, role, projection, configuration, effective policy, tracked inputs including the ledger and
+dependencies, map and affected files. Empty, missing or directory scopes always resend the brief. This caches only the
+brief. Read current evidence, referenced documents and separate checkout files independently. Never transfer author
+history to a reviewer or reuse a verdict.
+
+Run `bun run cli usage --file docs/sessions/m13-usage.json` for a [measured example](docs/sessions/m13-context.md).
+Supply one JSON array with a principal root, unique invocation IDs, role (`principal`, `worker`, `reviewer`), declared
+child IDs and `accounting` set to `exclusive`. Record uncached `input`, `cacheRead`, `cacheWrite`, `output`, `toolTurns`
+and `retries` separately. Use null for unknown counters. Missing counters or children block with exit 1 and partial
+totals. Malformed graphs and inclusive records exit 2. Callers must enumerate all children and separate provider
+aggregates first.
+
+## Adaptive workflow
+
+Opt in with a top-level `routing` array in `.repo-workflow.json`, then review and apply the update plan. For example:
+
+```json
+{
+  "routing": [
+    { "path": "docs", "level": "light" },
+    { "path": "src", "level": "standard" },
+    { "path": "src/auth", "level": "critical" },
+    { "path": "src/payments", "level": "critical" },
+    { "path": "db/migrations", "level": "critical" }
+  ]
+}
+```
+
+When the project defines `routing`, use the level and reasons in `context`. Each rule names a literal
+repository-relative path and a minimum level for it and its descendants. Use the highest matching level across all paths
+and task minima. Docs start at Light, feature, bugfix and research at Standard, and release at Critical. Escalate
+missing or unclassified scope to Critical. A directory includes every risk beneath it. Recheck the complete candidate at
+handoff.
+
+- Light uses a focused brief and one writer. Review the entire diff against its sources.
+- Standard includes affected components. Split only disjoint assignments within configured execution limits. Review the
+  entire diff and affected regressions.
+- Critical includes all component rules and prerequisites. Serialize writes and review the entire diff, cross-component
+  effects, failure cases and rollback.
+
+These instructions never grant authority, enable orchestration or remove checks. Preserve independent review, configured
+external review, approvals and every applicable gate at every level.
+
+Inspect a proposed scope with
+`bun run cli doctor --root ../project --task feature --affected src/auth/login.ts --summary`. Read `routing.level` and
+`routing.reasons` alongside findings. Without this option, existing projects keep their previous diagnostics.
+
+### Specify a feature
+
+Link tasks to [a bounded feature specification](docs/VERIFY.md#feature-specifications) in the coordination ledger. Run
+`doctor` before implementation to find unresolved decisions and criteria without owners. Use `context` for the assigned
+requirements and `verify` for per-criterion technical evidence and independent review.
+
+### Verify a ledger transition
+
+Run `bun run cli verify --root ../project --checkout ../worker --task docs-1 --to integrating` to check the candidate
+and recorded evidence without changing the ledger. The [verification guide](docs/VERIFY.md) describes the two
+directories, required reports, supported transitions and exit codes. A ready result grants no authority.
+
 ### How agents use the workflow
 
 Every session starts from repository files, picks a task route and ends with persisted evidence. The execution mode only

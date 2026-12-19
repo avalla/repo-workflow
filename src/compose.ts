@@ -38,6 +38,7 @@ export function executionOf(config: Document): Document {
 export const deliveryOf = (config: Document): Document => ({integration: 'pr', base: null, mergeMethod: null, ...config.delivery});
 export function resolve(config: Document, target: Inputs, source: Inputs): Document {
   validate(source, 'config', config);
+  for (const rule of config.routing ?? []) relative(rule.path);
   req(config.framework.version === VERSION, 'unsupported-release');
   req(config.project.layout !== 'multi-repository', 'unsupported-layout');
   req(!config.overrides.length, 'override-not-authorized: owner authorization unavailable');
@@ -142,17 +143,23 @@ export function resolve(config: Document, target: Inputs, source: Inputs): Docum
     const key = canonical([rule.scope, rule.field, rule.value]), previous = merged.get(key);
     if (previous) previous.origins = unique([...previous.origins, ...rule.origins]); else merged.set(key, rule);
   }
-  return {execution: executionOf(config), delivery, profiles, gates, rules: [...merged.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, v]) => v), files, diagnostics};
+  return {...(config.routing ? {routing: config.routing} : {}), execution: executionOf(config), delivery, profiles, gates, rules: [...merged.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, v]) => v), files, diagnostics};
 }
 export const touches = (p: string, root: string) => root === '.' || p === root || p.startsWith(root + '/');
+// Include possible descendants and path aliases on case-insensitive checkouts.
+export function overlapsScope(path: string, root: string) {
+  const a = path.normalize().toLowerCase(), b = root.normalize().toLowerCase();
+  return touches(a, b) || touches(b, a);
+}
 export function gateReport(effective: Document, config: Document, task: string, affected: string[]): Document {
+  const matches = (root: string) => affected.some(p => config.routing ? overlapsScope(p, root) : touches(p, root));
   affected.forEach(p => relative(p));
   return Object.fromEntries((Object.entries(effective.gates) as [string, Document][]).map(([key, g]) => {
     const clauses = g.clauses.map((c: Document) => {
       if (c.tasks.length && !c.tasks.includes(task)) return false;
       if (!affected.length && (c.paths.length || c.components.length)) return null;
-      return (!c.paths.length || c.paths.some((root: string) => affected.some(p => touches(p, root)))) &&
-        (!c.components.length || c.components.some((name: string) => affected.some(p => touches(p, config.components[name].path))));
+      return (!c.paths.length || c.paths.some(matches)) &&
+        (!c.components.length || c.components.some((name: string) => matches(config.components[name].path)));
     });
     const applicable = clauses.includes(true) ? true : clauses.includes(null) ? null : false;
     return [key, {...g, applicable, applicabilityDiagnostic: applicable === null ? 'missing-affected-paths' : null,

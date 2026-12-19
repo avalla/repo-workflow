@@ -33,3 +33,13 @@ least one owned path. `review.external.provider` is required whenever its policy
 `state.tasks` names the task ledger validated by `tasks.schema.json`. Effective policy and inspect expose resolved
 execution and delivery. The CLI installs guidance and reports gates; it does not launch agents, create PRs or merge. See
 [ADR 0006](../docs/adr/0006-configurable-delivery-integration.md).
+
+The [verification contract](../docs/VERIFY.md) extends evidence with scoped gates, candidate head and policy, a deletion
+marker and supporting artifact hashes. Older reports still validate against the schema. They cannot satisfy verification
+without the complete candidate and gate-specific proof.
+
+Optional project `routing` is a nonempty array of literal relative paths with minimum levels `light`, `standard` or
+`critical`. Overlapping rules take the maximum. See [task routes](../README.md#adaptive-workflow).
+
+The [feature specification](../docs/VERIFY.md#feature-specifications) is optional in the task ledger. Linked tasks use
+acceptance IDs. The optional evidence field `criteria` lists the IDs actually checked by that report.

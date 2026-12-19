@@ -114,6 +114,9 @@
               "string",
               "null"
             ]
+          },
+          "feature": {
+            "$ref": "#/$defs/key"
           }
         },
         "required": [
@@ -133,10 +136,123 @@
           "blocker"
         ]
       }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/key"
+          },
+          "need": {
+            "$ref": "#/$defs/text"
+          },
+          "scope": {
+            "$ref": "#/$defs/text"
+          },
+          "exclusions": {
+            "$ref": "#/$defs/text"
+          },
+          "edgeCases": {
+            "$ref": "#/$defs/text"
+          },
+          "compatibility": {
+            "$ref": "#/$defs/text"
+          },
+          "rollback": {
+            "$ref": "#/$defs/text"
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/text"
+            },
+            "minItems": 0,
+            "maxItems": 12,
+            "uniqueItems": true
+          },
+          "decisions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "question": {
+                  "$ref": "#/$defs/text"
+                },
+                "owner": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "required": [
+                "question",
+                "owner"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 12,
+            "uniqueItems": true
+          },
+          "criteria": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/key"
+                },
+                "requirement": {
+                  "$ref": "#/$defs/text"
+                },
+                "gate": {
+                  "type": "string",
+                  "maxLength": 140,
+                  "pattern": "^(project|component:[a-z][a-z0-9-]*)/[a-z][a-z0-9-]*$"
+                }
+              },
+              "required": [
+                "id",
+                "requirement",
+                "gate"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 24,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "need",
+          "scope",
+          "exclusions",
+          "edgeCases",
+          "compatibility",
+          "rollback",
+          "assumptions",
+          "decisions",
+          "criteria"
+        ]
+      }
     }
   },
   "required": [
     "schemaVersion",
     "tasks"
-  ]
+  ],
+  "$defs": {
+    "key": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 400,
+      "pattern": "\\S"
+    }
+  }
 }

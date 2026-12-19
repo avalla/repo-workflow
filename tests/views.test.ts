@@ -2,6 +2,7 @@ import {afterEach, expect, test} from 'bun:test';
 import * as fs from 'node:fs';
 import {tmpdir} from 'node:os';
 import {canonical, digest, SOURCE} from '../src/io';
+import {usage} from '../src/usage';
 import {context, doctor, inspect} from '../src/cli';
 import {plan, apply} from '../src/lifecycle';
 
@@ -84,6 +85,34 @@ test('role briefs retain policy and diagnostics, isolate review and reject ambig
   const paths = ['apps/web/src/a.ts'];
   const worker = context(root, 'worker', 'web', paths);
   expect(worker.task).toEqual(task);
+  const summary = (reuse?: string) => context(root, 'worker', task.id, paths, true, reuse);
+  fs.mkdirSync(root + '/apps/web/src', {recursive: true});
+  fs.writeFileSync(root + '/' + paths[0], 'initial');
+  for (const scope of [[], ['apps/web'], ['missing']]) {
+    const id = context(root, 'worker', task.id, scope, true).contextId;
+    expect(context(root, 'worker', task.id, scope, true, id).reused).toBe(false);
+  }
+  const first = summary();
+  expect(summary()).toEqual(first);
+  expect(first.findings).toEqual(worker.findings);
+  expect(Object.keys(first.gates)).toEqual(Object.keys(worker.gates));
+  expect(summary(first.contextId).reused).toBe(true);
+  const other = context(root, 'reviewer', task.id, paths, true, first.contextId);
+  expect(other.reused).toBe(false);
+  expect(JSON.stringify(other)).not.toContain('author conclusion');
+  fs.writeFileSync(root + '/' + paths[0], 'one');
+  const second = summary(first.contextId);
+  expect(second.reused).toBe(false);
+  fs.writeFileSync(root + '/' + paths[0], 'two');
+  expect(summary(second.contextId).reused).toBe(false);
+  const current = summary();
+  write([{...task, dependsOn: ['upstream']}]);
+  expect(summary(current.contextId).reused).toBe(false);
+  write([task]);
+  const before = summary();
+  config.review.external = {policy: 'required', provider: 'codex'}; save();
+  expect(summary(before.contextId).reused).toBe(false);
+  config.review = JSON.parse(fs.readFileSync(SOURCE + '/tests/fixtures/projects/mixed-monorepo.json', 'utf8')).review; save();
   expect(worker.skill).toBe('debug-investigation');
   for (const [kind, skill] of Object.entries({feature: 'deliver-slice', docs: 'update-docs', research: null, release: 'software-versioning'})) {
     write([{...task, kind}]);
@@ -110,4 +139,76 @@ test('role briefs retain policy and diagnostics, isolate review and reject ambig
   expect(context(root, 'reviewer', 'web').findings).toContainEqual({code: 'missing-review-candidate:web', result: 'BLOCKED'});
   write([task, task]);
   expect(() => context(root, 'worker', 'web')).toThrow('unknown-or-ambiguous-task');
+});
+
+test('adaptive routing preserves gates in narrow briefs and escalates mixed scope', () => {
+  const {root, config, save} = fixture();
+  expect(inspect(root)).not.toHaveProperty('routing');
+  config.state.tasks = 'tasks.json'; config.execution = {mode: 'orchestrated'};
+  config.routing = [{path: 'docs', level: 'light'}, {path: 'src', level: 'standard'},
+    ...['src/auth', 'src/payments', 'db/migrations'].map(path => ({path, level: 'critical'}))];
+  config.gates[0].required = true;
+  config.gates[0].applicability = {paths: ['src/auth'], components: [], tasks: []};
+  config.approvals[0].applicability.tasks = [];
+  save(); apply(plan(root), root);
+  const route = (kind: string, ...paths: string[]) => inspect(root, kind, paths).routing!;
+  expect(route('docs', 'docs/a.md').level).toBe('light');
+  expect(route('feature', 'docs/a.md').level).toBe('standard');
+  expect(route('feature', 'src/app.ts').level).toBe('standard');
+  expect(route('release', 'docs/a.md').level).toBe('critical');
+  for (const path of ['src/auth/a', 'src/payments/b', 'db/migrations/c', 'src', 'docs-old/a']) {
+    const mixed = route('docs', 'docs/a.md', path);
+    expect(mixed.level).toBe('critical');
+    expect(mixed).toEqual(doctor(root, 'docs', [path, 'docs/a.md']).routing!);
+  }
+  const alias = inspect(root, 'docs', ['src/Auth/file.ts']);
+  expect(alias.routing!.level).toBe('critical');
+  expect(alias.gates['project/synthetic'].applicable).toBe(true);
+  expect(route('docs').reasons).toContain('missing-paths');
+  const write = (paths: string[]) => fs.writeFileSync(root + '/tasks.json', canonical({schemaVersion: 1, tasks: [{
+    id: 'a', title: 'edit', kind: 'docs', acceptance: ['works'], paths, dependsOn: [], stage: 'reviewing',
+    owner: 'writer', branch: 'docs/a', worktree: '../a', candidate: 'a'.repeat(40), evidence: [], blocker: null, reviewIterations: 1,
+  }]}));
+  write(['docs', 'src']);
+  for (const role of ['principal', 'worker', 'reviewer']) {
+    const b = context(root, role, 'a', ['docs/a.md']);
+    expect(b.routing.level).toBe('critical');
+    expect(b.routing.delegation).toBe('serialize-writes');
+    expect(b.gates['project/synthetic'].required).toBe(true);
+    expect(b.gates['project/independent-review'].required).toBe(true);
+    expect(b.gates['project/approval-publish'].required).toBe(true);
+    expect(b.gates).toEqual(context(root, role, 'a', ['src/auth/a', 'docs/a.md']).gates);
+  }
+  write(['docs']);
+  const light = context(root, 'reviewer', 'a', ['docs/a.md']);
+  expect(light.routing.delegation).toBe('one-writer');
+  expect(light.gates['project/independent-review'].required).toBe(true);
+  expect(light.gates['project/approval-publish'].required).toBe(true);
+  expect(context(root, 'worker', 'a').routing.level).toBe('critical');
+  config.routing.reverse(); save();
+  expect(route('docs', 'src/auth/a').level).toBe('critical');
+  config.routing[0].level = 'light'; save();
+  expect(doctor(root).findings.some(f => f.code.startsWith('policy-update-required:'))).toBe(true);
+  config.routing[0].bypass = true; save();
+  expect(() => inspect(root)).toThrow();
+});
+
+test('usage aggregates exclusive invocations and blocks gaps without silently counting aggregates', () => {
+  const {root} = fixture();
+  const p = {id: 'p', role: 'principal', accounting: 'exclusive', children: ['w'], input: 1, cacheRead: 2,
+    cacheWrite: 3, output: 4, toolTurns: 5, retries: 1};
+  const w = {...p, id: 'w', role: 'worker', children: ['r']};
+  const r = {...w, id: 'r', role: 'reviewer', children: []};
+  const report = usage([r, p, w]);
+  expect(report.total).toEqual({input: 3, cacheRead: 6, cacheWrite: 9, output: 12, toolTurns: 15, retries: 3, tokens: 30});
+  expect(report.byRole.reviewer.tokens).toBe(10);
+  expect(usage([p, {...w, input: null}]).findings.map(f => f.code)).toEqual(['missing-usage:w:input', 'missing-child:r']);
+  for (const rows of [[p, p], [p, {...p, id: 'b'}], [{...p, accounting: 'inclusive'}],
+    [{...p, children: []}, {...w, children: ['w']}], [{...p, unknown: true}], [{...p, retries: -1}]])
+    expect(() => usage(rows)).toThrow();
+  const file = root + '/usage.json';
+  fs.writeFileSync(file, canonical([p, w]));
+  expect(run(root, 'usage', '--file', file).code).toBe(1);
+  fs.writeFileSync(file, canonical([p, w, r]));
+  expect(run(root, 'usage', '--file', file).value).toEqual(report);
 });
