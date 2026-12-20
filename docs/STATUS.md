@@ -1,7 +1,13 @@
 # Current status
 
-Roadmap: see [roadmap](../ROADMAP.md); `bun run cli roadmap --root .` recomputes it. All 15 milestones are complete for
-their declared scope.
+Roadmap: see [roadmap](../ROADMAP.md); `bun run cli roadmap --root .` recomputes it. M1–M15 are complete for their
+declared scope. M16–M26 are planned. The expanded roadmap has 80 of 124 items complete (65%).
+
+## Next work
+
+Start [M16](../ROADMAP.md#milestone-16--gate-consistency-and-checkout-isolation) by reproducing gate selection with and
+without routing, then cover technical gate classification and nested worktrees. Capture the M24 baseline before
+prospective trials. The new checklist records proposed work and makes no additional qualification claims.
 
 The [paired review experiment](sessions/review-pair.md) reduced reviewer tokens by 74.2% in the final run across four
 small synthetic cases with all verdicts correct. Whole-delivery savings remain unverified.
