@@ -9,7 +9,7 @@ test('positive contracts, catalogue dependencies and lock integrity', () => {
     for (const file of fs.readdirSync(SOURCE + '/' + dir).filter(p => p.endsWith('.json'))) validate(source(), schema || file.slice(0, -5), load(dir + '/' + file));
   }
   for (const item of load('tests/fixtures/examples/lock.json').generated) expect(digest(item.base)).toBe(item.sha256);
-  const profiles = fs.readdirSync(SOURCE + '/profiles').filter(p => p.endsWith('.json')).map(p => load('profiles/' + p)); expect(profiles.length).toBe(6);
+  const profiles = fs.readdirSync(SOURCE + '/profiles').filter(p => p.endsWith('.json')).map(p => load('profiles/' + p)); expect(profiles.length).toBe(7);
   for (const p of profiles) {
     for (const r of p.requires) expect(profiles.find(other => other.id === r.id)?.version).toBe(r.version);
     for (const r of p.policy.references) expect(fs.existsSync(SOURCE + '/' + r)).toBe(true);

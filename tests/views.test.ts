@@ -20,6 +20,21 @@ function run(root: string, ...args: string[]) {
   return {code: p.exitCode, text, value: JSON.parse(text)};
 }
 
+test('Airbnb guidance is opt-in and scoped without changing gates', () => {
+  const {root, config, save} = fixture('mixed-monorepo');
+  const brief = (component: string) => context(root, 'principal', undefined, ['apps/' + component + '/index.ts']);
+  const before = brief('web');
+  expect(JSON.stringify(before.rules)).not.toContain('Airbnb');
+  config.components.web.profiles.push({id: 'technology-javascript', version: '0.1.0', scope: 'component:web'});
+  save();
+  apply(plan(root), root);
+  const after = brief('web');
+  expect(JSON.stringify(after.rules)).toContain('Airbnb');
+  expect(JSON.stringify(brief('worker').rules)).not.toContain('Airbnb');
+  expect(after.gates).toEqual(before.gates);
+  expect(plan(root, 'update').changes).toHaveLength(0);
+});
+
 test('policy changes require update independently of managed edits and custom entry text', () => {
   const {root, config, save} = fixture();
   fs.writeFileSync(root + '/AGENTS.md', 'custom\n');

@@ -1,0 +1,20 @@
+{
+  "id": "technology-javascript",
+  "version": "0.1.0",
+  "kind": "technology",
+  "applicability": { "surfaces": [], "stacks": [], "layouts": [] },
+  "requires": [],
+  "conflicts": [],
+  "files": [],
+  "policy": {
+    "invariants": [
+      "For changed JS/TS, follow project conventions and tooling first. Airbnb defaults: prefer const, use let for reassignment, avoid var, keep parameter defaults free of side effects, avoid mutating caller data unless the API requires it, and prefer strict equality. Preserve intentional coercion and existing API behavior. Skip unrelated style edits."
+    ],
+    "verification": [],
+    "references": [],
+    "skills": [],
+    "prerequisites": [],
+    "resources": []
+  },
+  "provenance": "local-extension"
+}

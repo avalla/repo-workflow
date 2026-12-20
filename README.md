@@ -94,6 +94,9 @@ Profiles add policy for a layout, surface, technology or capability. Presets sel
 package scripts. Project-wide and scoped component policies combine through declared merge rules, preserving required
 gates. `inspect` shows the resolved policy and its origins. See [composition](docs/COMPOSITION.md).
 
+The optional [JavaScript and TypeScript profile](profiles/README.md#javascript-and-typescript) adds selected Airbnb
+guidance to component briefs while retaining project formatting and lint rules.
+
 | Project shape   | Starting example                                                   | Adapt before adoption                                 |
 | --------------- | ------------------------------------------------------------------ | ----------------------------------------------------- |
 | Library or CLI  | [library-cli.json](tests/fixtures/projects/library-cli.json)       | Actual typecheck, test and package commands           |

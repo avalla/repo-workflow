@@ -6,6 +6,11 @@ their declared scope.
 The [paired review experiment](sessions/review-pair.md) reduced reviewer tokens by 74.2% in the final run across four
 small synthetic cases with all verdicts correct. Whole-delivery savings remain unverified.
 
+## JavaScript and TypeScript
+
+The [optional component profile](../profiles/README.md#javascript-and-typescript) adds a short selection of Airbnb
+guidance. See [local verification](sessions/javascript-profile.md). Existing projects and presets retain their policies.
+
 ## M15
 
 [Matched regression evidence](sessions/m15-improvement.md) retained both historical reproductions and excluded six
