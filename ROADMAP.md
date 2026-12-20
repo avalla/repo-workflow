@@ -1,6 +1,6 @@
 # Roadmap
 
-Progress: **100% — 80/80 checklist items complete; 15/15 milestones complete.** Items have equal weight; this measures
+Progress: **65% — 80/124 checklist items complete; 15/26 milestones complete.** Items have equal weight; this measures
 completed scope, not effort, time or delivery certification. Count only checked items below. Round
 `100 × completed / total` to the nearest whole percent. Blocked or unverified items stay unchecked; update counts
 whenever scope or evidence changes.
@@ -22,6 +22,22 @@ whenever scope or evidence changes.
 | M13 — Context and Token Optimization               | 4/4   | 100%     | Measured, defaults unchanged                 |
 | M14 — Real Project Qualification                   | 4/4   | 100%     | Bounded local replay complete                |
 | M15 — Continuous Improvement                       | 4/4   | 100%     | Matched regression evidence                  |
+| M16 — Gate consistency and checkout isolation      | 0/4   | 0%       | Planned (P1)                                 |
+| M17 — Typed contracts and task transitions         | 0/4   | 0%       | Planned (P1)                                 |
+| M18 — Atomic task claims and recovery              | 0/4   | 0%       | Planned (P1)                                 |
+| M19 — Next action and session recovery             | 0/4   | 0%       | Planned (P1)                                 |
+| M20 — Evidence provenance and collection           | 0/4   | 0%       | Planned (P1)                                 |
+| M21 — Budgeted context bundles                     | 0/4   | 0%       | Planned (P2)                                 |
+| M22 — Dependency-aware coordination                | 0/4   | 0%       | Planned (P2)                                 |
+| M23 — Adoption presets and documentation           | 0/4   | 0%       | Planned (P2)                                 |
+| M24 — Prospective delivery benchmark               | 0/4   | 0%       | Planned (P1)                                 |
+| M25 — Optional local dashboard                     | 0/4   | 0%       | Planned (P3)                                 |
+| M26 — Distribution and 1.0 readiness               | 0/4   | 0%       | Planned (P2)                                 |
+
+M1–M15 retain their verified scope. M16–M26 track the follow-up review of
+[6c49d9d](https://github.com/avalla/repo-workflow/commit/6c49d9d20259c5955b872a92a6df77f87814d200). Start with M16. Plan
+M24 before trialing workflow changes so the baseline remains comparable. P1 covers correctness and measurement, P2
+covers adoption and efficiency, and P3 is exploratory.
 
 ## Milestone 1 — contracts and extracted content
 
@@ -322,3 +338,124 @@ Evidence: [protected pilot and native measurements](docs/sessions/m9-native.md),
       project-owned policy and evidence.
 
 [M15 measures and trial](docs/sessions/m15-improvement.md)
+
+## Milestone 16 — Gate consistency and checkout isolation
+
+- [ ] Reproduce the src versus src/db selector mismatch with routing absent and with an unrelated docs rule. Test
+      directory assignments, exact Git paths, deletions, case aliases and Unicode normalization.
+- [ ] Separate risk guidance from gate selection. Require identical applicable gate sets for identical inputs with
+      routing on or off across inspect, doctor, context and verify.
+- [ ] Share technical gate classification across composition and specifications. Distinguish missing, unbound,
+      optional-only and CI-only coverage. Test each diagnostic and preserve mandatory approvals and review.
+- [ ] Reject nested or shared active worktrees, including aliases. Check repository and branch identity before writing,
+      distinguish planned directories from live checkouts and retain valid isolated workers as controls.
+
+## Milestone 17 — Typed contracts and task transitions
+
+- [ ] Derive TypeScript types from the authoritative schemas for tasks, evidence and configuration. Check schema and
+      type alignment in CI and narrow dynamic values at input boundaries.
+- [ ] Define a single transition table for all delivery modes, including planning, remediation, blocking, abandonment
+      and resumption. Document which transitions are advisory and which the CLI verifies.
+- [ ] Specify how pending dependencies affect preliminary review and integration. Require reasons for blocked and
+      abandoned tasks and test review limits, retries and invalid stage changes.
+- [ ] Extract gate deadlines from verify into a typed decision function. Exercise every supported stage, external review
+      policy and delivery mode against the documented matrix.
+
+## Milestone 18 — Atomic task claims and recovery
+
+- [ ] Specify a backwards-compatible ledger revision and lease format with worker, session and expiry. Preserve existing
+      assignments and evidence during migration.
+- [ ] Add explicit claim, heartbeat, release and transition operations with local locking, revision checks and atomic
+      writes. Reject conflicting updates without losing unrelated entries.
+- [ ] Reconcile expired claims against branches, worktrees, uncommitted changes and candidates before reassignment.
+      Preserve abandoned work and require a decision when ownership is ambiguous.
+- [ ] Race two coordinators for one task, interrupt a write and restart a worker. Verify one successful claim,
+      recoverable state and rejection of stale writers.
+
+## Milestone 19 — Next action and session recovery
+
+- [ ] Expose deterministic next and resume views in human-readable text and JSON. Rank eligible tasks and explain
+      blockers, stale evidence and unmet dependencies.
+- [ ] Reconcile ledger claims with observed Git state. Report a missing checkout, changed head, unrecorded candidate and
+      interrupted review with a specific recovery action.
+- [ ] Make remote reconciliation explicit. Distinguish unavailable data from open, closed and merged PRs and retain the
+      evidence needed to verify integration.
+- [ ] Test repeated read-only runs and handoff to a fresh session. Recommendations must neither change state nor confer
+      execution, publication or merge authority.
+
+## Milestone 20 — Evidence provenance and collection
+
+- [ ] Distinguish agent assertions, hashed artifacts, recorded local runs, provider checks and owner decisions. Define
+      acceptable sources per gate and migration behavior for legacy attestations.
+- [ ] Prototype an explicitly authorized evidence runner separate from diagnostics. Capture command identity,
+      environment, duration, exit status, test counts and artifact hashes while protecting sensitive output.
+- [ ] Bind observations to the candidate before and after execution. Reject changed heads, missing tests, skipped
+      required jobs and mismatched regression signatures.
+- [ ] Verify provider and approval records against the expected candidate and authority. Exercise unavailable providers
+      and conflicting reports without treating local claims as independent confirmation.
+
+## Milestone 21 — Budgeted context bundles
+
+- [ ] Extend role briefs with an optional deterministic bundle of requirements, applicable contracts, candidate
+      identity, complete diff, affected tests and evidence references.
+- [ ] Report budget estimates, omitted inputs and unresolved dependencies. Escalate incomplete bundles to full
+      inspection and never silently truncate a required diff or check.
+- [ ] Validate freshness before and after review. Cover changed policy, file modes, untracked work and identical trees
+      with different heads. Preserve reviewer independence.
+- [ ] Compare bundles with ordinary briefs on unseen positive and faulty cases. Include bundle preparation, extra reads
+      and missed defects in the cost and quality decision.
+
+## Milestone 22 — Dependency-aware coordination
+
+- [ ] Define optional resource reads and writes for tasks. Test conflicts between disjoint files sharing a contract and
+      allow independent readers to proceed.
+- [ ] Prototype static impact analysis for TypeScript workspaces and one cross-layer SQL or GraphQL case. Report
+      uncertain links and keep manual declarations available.
+- [ ] Use dependency information in planning and review briefs. Demonstrate a producer and consumer change that needs
+      coordination despite disjoint paths.
+- [ ] Flag changes to tests, assertions, CI, workflow policy and acceptance criteria for explicit review. Include
+      legitimate updates and weakened checks in the regression suite.
+
+## Milestone 23 — Adoption presets and documentation
+
+- [ ] Define lean, standard and critical presets with explicit project choices for documentation, evidence and
+      orchestration. Keep mandatory checks, independent review and approval rules intact.
+- [ ] Show resolved differences before adoption or upgrade. Test existing project conventions and preserve project-owned
+      instructions and evidence.
+- [ ] Provide a short first-run guide and an end-to-end feature example with a rejected candidate, corrected evidence
+      and successful handoff.
+- [ ] Link concepts, architecture, limitations, troubleshooting and migration guidance from the README. Check commands
+      and links in a clean example project.
+
+## Milestone 24 — Prospective delivery benchmark
+
+- [ ] Freeze the M15 measurement protocol before enrollment. Select comparable authorized tasks by project, risk, change
+      kind and delivery mode, with explicit quality and rollback thresholds.
+- [ ] Target 30 to 50 real tasks across multiple projects. Record exclusions, incomplete runs and sample limitations
+      separately from historical replay and synthetic controls.
+- [ ] Measure tokens per accepted change, workflow overhead, elapsed time, human interventions, review rounds, stale
+      evidence, recovery time, reopened tasks and escaped defects.
+- [ ] Publish a privacy-reviewed comparison with uncertainty, quality outcomes and a decision on defaults. Include
+      preparation and retries and report inconclusive results.
+
+## Milestone 25 — Optional local dashboard
+
+- [ ] Validate the need for a dashboard against the M19 CLI with maintainers before committing to implementation. Record
+      a defer decision if the CLI suffices.
+- [ ] If justified, prototype a read-only local view of task ownership, dependencies, gate results, candidate freshness
+      and recovery actions using the same JSON output.
+- [ ] Test unavailable, stale and incomplete data. Keep evidence contents private by default and avoid background
+      network access or implicit actions.
+- [ ] Compare time to identify the next eligible action with the CLI and document the adoption decision. Re-scope
+      deferred items explicitly before closing this milestone.
+
+## Milestone 26 — Distribution and 1.0 readiness
+
+- [ ] Define supported runtimes, installation channels, pinned versions and compatibility guarantees for schemas,
+      profiles, adapters and CLI output.
+- [ ] Exercise clean installation, upgrade, interrupted migration, rollback and removal against existing projects.
+      Verify preservation of user-owned files and evidence.
+- [ ] Publish a support matrix separating native qualification, local tests and unverified behavior. Include release
+      notes, upgrade instructions and known limitations.
+- [ ] Record an independent readiness review against the contract suite, recovery exercises and M24 results. Keep
+      publication subject to separate owner authorization.
