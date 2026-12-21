@@ -7,10 +7,9 @@ description:
 
 # integrate-delivery
 
-Read effective delivery (`integration`, `base`, `mergeMethod`), applicable gates, approvals and, when orchestrated, the
-task ledger (single-agent: record stages in status and evidence). Start only with candidates whose local required gates,
-independent review and configured external review are PASS (or NOT RUN where optional). `pull-request`, `merge` and
-remote CI are produced below; `approval-merge` is the owner's.
+Read delivery, gates, approvals and ledger (solo: record stages in status and evidence). Require local gates,
+independent and configured external review PASS (NOT RUN only if optional). PR, merge and remote CI follow. Only the
+owner approves merge.
 
 1. Serialize: integrate one task at a time. Update from the current base, rebase or merge the task branch, resolve
    conflicts without discarding either side, and record the new candidate. If its diff changed or the base changed code
@@ -30,9 +29,9 @@ remote CI are produced below; `approval-merge` is the owner's.
      other required gate PASS (including CI on a pushed candidate branch when CI runs on branches), merge into `base`
      with `mergeMethod`, then confirm post-merge checks on `base`. Record base before, candidate head, merge commit and
      evidence.
-4. Move the task to `merged`, then `done` after docs, status, roadmap and ledger are updated. Remove the worktree only
-   after merge; keep the branch unless deletion is authorized.
+4. Record merge, update docs, status, roadmap and ledger, verify done. On resume or after merge run `worktrees` (add
+   `--remote` for authorized GitHub reads). With cleanup authority and exclusive access, repeat with `--remove <token>`
+   per fresh plan. Keep branches.
 
-Missing remote access, credentials, branch protection permission or approval leaves the delivery gate BLOCKED with the
-reason; never bypass branch protection, force-push shared branches or rewrite published history without explicit
-authority. Load applicable core policy and profile extensions on demand. No provider or harness is required.
+Missing access, protection or approvals block delivery. Record why. Never bypass protection, force-push shared branches
+or rewrite published history without explicit authority. Load core policy and profiles on demand.

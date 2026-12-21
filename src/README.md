@@ -1,5 +1,8 @@
 # CLI modules
 
+The separate [worktrees command](../docs/VERIFY.md#worktree-cleanup) combines Git inventory, optional GitHub reads and
+the task ledger. Only an explicit removal token enables writes. Principal startup reads local inventory only.
+
 [Repository map](../REPO_GRAPH.md) lists the configuration, rendering and lifecycle owners. The CLI shares local
 diagnostics between doctor, context and verify. Candidate inspection reads Git objects, index entries and checkout
 bytes. Verification compares scoped reports and projects the requested ledger transition in memory. Keep project command

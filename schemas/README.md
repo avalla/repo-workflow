@@ -1,5 +1,8 @@
 # Schema contract v1
 
+The optional task [cleanup receipt](../docs/VERIFY.md#worktree-cleanup) records the removed head, time and either a
+local base tip or a merged pull request and merge commit. Existing task records require no migration.
+
 JSON Schema draft 2020-12, local references only. `common` defines paths, scoped selections and gates; `config`,
 `profile`, `preset`, `lock`, and `evidence` reject unknown object fields. Component `settings` is an explicit scalar
 extension bag: selected profiles must recognize each key or reject it semantically. Technology IDs are open, so an

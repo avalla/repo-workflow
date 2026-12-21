@@ -1,6 +1,6 @@
 # Roadmap
 
-Progress: **100% — 80/80 checklist items complete; 15/15 milestones complete.** Items have equal weight; this measures
+Progress: **100% — 84/84 checklist items complete; 16/16 milestones complete.** Items have equal weight; this measures
 completed scope, not effort, time or delivery certification. Count only checked items below. Round
 `100 × completed / total` to the nearest whole percent. Blocked or unverified items stay unchecked; update counts
 whenever scope or evidence changes.
@@ -22,6 +22,7 @@ whenever scope or evidence changes.
 | M13 — Context and Token Optimization               | 4/4   | 100%     | Measured, defaults unchanged                 |
 | M14 — Real Project Qualification                   | 4/4   | 100%     | Bounded local replay complete                |
 | M15 — Continuous Improvement                       | 4/4   | 100%     | Matched regression evidence                  |
+| M16 — Worktree Lifecycle and Cleanup               | 4/4   | 100%     | Local Git and simulated GitHub               |
 
 ## Milestone 1 — contracts and extracted content
 
@@ -322,3 +323,12 @@ Evidence: [protected pilot and native measurements](docs/sessions/m9-native.md),
       project-owned policy and evidence.
 
 [M15 measures and trial](docs/sessions/m15-improvement.md)
+
+## Milestone 16 — Worktree Lifecycle and Cleanup
+
+- [x] Inventory secondary checkouts at principal startup and reconcile assignments on resume.
+- [x] Check merge ancestry, verified local squash/rebase evidence or the exact merged GitHub head.
+- [x] Preview removals, preserve unsafe worktrees and branches, and revalidate each authorized selection.
+- [x] Record cleanup in the ledger without changing delivery gates. Document interruption recovery and test retention.
+
+[M16 verification and boundaries](docs/sessions/m16-worktrees.md)

@@ -283,6 +283,13 @@ Link tasks to [a bounded feature specification](docs/VERIFY.md#feature-specifica
 `doctor` before implementation to find unresolved decisions and criteria without owners. Use `context` for the assigned
 requirements and `verify` for per-criterion technical evidence and independent review.
 
+### Clean up merged worktrees
+
+The principal context shows a local inventory summary for projects with a ledger. At startup and after integration, run
+`bun run cli worktrees --root ../project`. This is a dry run. Add `--remote` with authorization to reconcile GitHub
+merges including squash and rebase. Review the [cleanup and recovery procedure](docs/VERIFY.md#worktree-cleanup) before
+removing a checkout. Branches are preserved.
+
 ### Verify a ledger transition
 
 Run `bun run cli verify --root ../project --checkout ../worker --task docs-1 --to integrating` to check the candidate

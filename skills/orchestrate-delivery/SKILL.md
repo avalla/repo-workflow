@@ -5,9 +5,8 @@ description: Coordinate isolated workers, review and serial integration.
 
 # orchestrate-delivery
 
-Read effective execution (mode, maxParallel, maxReviewIterations), delivery, status, roadmap and the task ledger. In
-single-agent mode follow the task route. The principal owns scope, the ledger, integration, evidence and handoff; the
-CLI launches no agents.
+Read execution, delivery, status, roadmap and ledger. In single-agent mode follow the task route. The principal owns
+scope, ledger, integration, evidence and handoff. The CLI launches no agents.
 
 1. Plan: split work into ledger tasks with kind, acceptance criteria, owned paths, dependencies and applicable gates.
    Active tasks must not own overlapping paths; serialize shared resources and dependent work. Persist the plan and
@@ -29,9 +28,9 @@ CLI launches no agents.
    status, roadmap and ledger.
 
 Ledger stages: planned → approved → implementing → verifying → reviewing → external-review → fixing → integrating →
-pr-open → merged → done; `blocked` and `abandoned` need a reason. Record every transition. On resume, reconcile the
-ledger with actual branches, worktrees and PR states before continuing; never restart work that has a candidate. Clean
-up worktrees only after merge or recorded abandonment; preserve unmerged work.
+pr-open → merged → done. Record transitions and reasons for blocked or abandoned tasks. At startup run `worktrees` from
+coordination. Reconcile branches, ledger and PRs before resuming. Never restart an existing candidate. Follow
+integrate-delivery for cleanup. Preserve unmerged work.
 
 Never weaken gates, infer merge or deployment authority, or mark missing capabilities PASS. If agent tooling is
 unavailable, record the blocker and ask for a mode decision; do not silently downgrade to single-agent. Load applicable

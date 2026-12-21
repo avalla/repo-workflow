@@ -5,6 +5,7 @@ import {parseArgs} from 'node:util';
 import {canonical, checked, decode, Inputs, requireThat as req, type Document} from './io';
 import {driftFindings, readLedger, prArgv, prState, roadmapReport, type Finding} from './diagnostics';
 import {usage} from './usage';
+import {startup, worktrees} from './worktrees';
 import {brief, contextSummary, planView, relevantGates} from './views';
 import {verify as verifyTransition} from './verify';
 import {specification} from './specification';
@@ -45,6 +46,7 @@ export function context(root: string, role: string, id?: string, affected: strin
   const report = diagnose(project, task?.kind ?? 'feature', scope, false, data, task);
   if (role === 'reviewer' && !task.candidate) report.findings.push({code: 'missing-review-candidate:' + task.id, result: 'BLOCKED'});
   const view = {...brief(project.config, project.effective, report, role, task, tasks, scope),
+    ...(role === 'principal' && data ? {worktrees: startup(project.target.root)} : {}),
     ...(report.specification ? {specification: report.specification} : {})};
   if (!summary) return view;
   // Include all observed ledger and policy files, even inputs omitted from a role's projection.
@@ -104,6 +106,7 @@ const HELP = `Repo Workflow (Bun) — local workflow configuration; never execut
 init       --root <new-or-existing-folder> [--from <config.json>] [--dry-run]
 inspect    --root <folder> [--task feature|bugfix|docs|research|release] [--affected <path>]...
 usage      --file <exclusive-usage.json>
+worktrees  --root <coordination-folder> [--remote] [--dry-run | --remove <reviewed-token>]
 context    --root <folder> --role principal|worker|reviewer [--task <ledger-id>] [--affected <path>]...
 plan       --root <folder> [--operation install|update|migrate|uninstall] [--summary | --file <path>]
 update     --root <folder>   (prints update plan; does not apply)
@@ -133,10 +136,12 @@ export async function main(argv = process.argv.slice(2)) {
       transaction: {type: 'string'}, direction: {type: 'string'}, from: {type: 'string'},
       'dry-run': {type: 'boolean', default: false}, help: {type: 'boolean', short: 'h'},
       remote: {type: 'boolean', default: false}, file: {type: 'string'},
+      remove: {type: 'string'},
     }});
     if (values.help || !positionals.length) {process.stdout.write(HELP); return 0;}
     req(positionals.length === 1, 'one-operation-required'); const operation = positionals[0];
     const planning = ['plan', 'update', 'migrate', 'uninstall'].includes(operation);
+    req(values.remove === undefined || operation === 'worktrees' && !values['dry-run'] && /^[a-f0-9]{64}$/.test(values.remove), 'invalid-removal');
     req(values.plan === undefined || operation === 'apply', 'unsupported-plan-input');
     req(values.reuse === undefined || operation === 'context' && values.summary, 'unsupported-reuse');
     req(!values.summary || planning || ['context', 'inspect', 'doctor'].includes(operation), 'unsupported-summary');
@@ -148,6 +153,9 @@ export async function main(argv = process.argv.slice(2)) {
     req(operation === 'verify' || operation === 'context' || ['feature', 'bugfix', 'docs', 'research', 'release'].includes(values.task ?? 'feature'), 'invalid-task');
     let result: any;
     switch (operation) {
+      case 'worktrees':
+        req(!values.task && !values.affected.length, 'worktrees-requires-full-inventory');
+        result = worktrees(values.root, values.remote, values.remove); break;
       case 'init': result = values.from ? initialize(values.root, decode(fs.readFileSync(values.from)), values['dry-run']) :
         (req(!values['dry-run'], 'dry-run-requires-from'), await interactiveInit(values.root)); break;
       case 'verify':

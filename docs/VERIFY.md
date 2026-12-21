@@ -70,6 +70,43 @@ indicates invalid input or inspection failure. Inspect `findings` and each gate'
 and `result`. The command never updates the ledger, executes configured commands, contacts a remote, opens a PR or
 approves a merge. Both `completion` and `authorized` remain false.
 
+## Worktree cleanup
+
+Run from the framework checkout against the coordination root. At startup the principal brief includes local counts when
+a ledger and Git checkout exist. Use the full inventory before resuming and after integration. The default is read-only.
+Keep the principal as the sole ledger writer and stop workers using the checkout before removal.
+
+```sh
+bun run cli worktrees --root ../project --dry-run
+# With permission to query GitHub, inspect closed PRs on the same origin and base.
+bun run cli worktrees --root ../project --remote
+# Only with cleanup authority, use one reviewed token and the same remote setting.
+bun run cli worktrees --root ../project --remote --remove "$TOKEN"
+```
+
+For local removal omit `--remote` from both calls. Refresh the plan after each removal. The CLI binds the token to one
+checkout, head, branch, owner task, ledger, configuration, local base tip and merge proof. It rechecks the plan before
+calling Git without force. A token records the chosen plan and grants no authority.
+
+- A finished task needs a candidate reachable from the configured local base. Direct squash and rebase use the recorded
+  passing merge report, its artifact, the matching tree and a merge commit reachable from that base.
+- For plain `pr` at `pr-open`, use `--remote`. The CLI uses `gh api` against github.com for up to 100 closed PRs
+  matching origin, branch and base. It requires one merged PR with that exact head and repository. This also covers
+  rewritten history for completed PR tasks. Forks, unsupported origins and unavailable proof stay unresolved. Observing
+  an external merge records a cleanup receipt only. The delivery stage stays at `pr-open`. Reconcile completion
+  separately under project policy before releasing dependent work. Auto-merge and direct merge still require
+  verification through `done` before cleanup.
+- Review each `keep` reason. Main, coordination, locked, detached, unassigned, shared, active and changed checkouts stay
+  in place. Ignored files, including dependencies and secrets, block removal. Resolve them manually. No branch deletion,
+  force, fetch or global prune is performed. Without a configured ledger only inventory is available.
+
+Removal records `cleanup` on the task and retains the original assignment. Git and the ledger cannot be updated in one
+transaction. If interrupted, the next inventory reports a blocking journal in the common Git directory. Stop all
+writers, compare its task, head and path to the ledger and `git worktree list --porcelain`. If removal completed, verify
+the branch still holds the head, reconcile the receipt and stage manually, and preserve concurrent ledger edits. If the
+checkout is intact, leave the ledger unchanged. Investigate partial removal before proceeding. Archive the journal
+outside that path only after reconciliation, then run a fresh dry run.
+
 ## Feature specifications
 
 Add an optional `features` array next to `tasks` in the coordination ledger. For example, a project with a bound

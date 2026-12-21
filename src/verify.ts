@@ -65,6 +65,25 @@ function evaluate(key: string, gate: Document, rows: Document[], identity: Docum
   return 'PASS';
 }
 
+export function candidatePolicy(project: Project, task: Document, feature?: Document) {
+  const {config, effective} = project;
+  const {stage, candidate: recorded, evidence, reviewIterations, blocker, cleanup, ...scope} = task;
+  return digest(canonical({config, effective, scope, feature}));
+}
+
+export function verifiedMerge(project: Project, task: Document, checkout: string, feature?: Document) {
+  const issues: {code: string; result: string}[] = [];
+  const reports = readReports(project.target, project.source, task, issues).get('project/merge') ?? [];
+  const report = reports[0];
+  req(!issues.length && report?.candidate.base, 'missing-merge-proof');
+  const check = candidate(checkout, project.effective.delivery.base, candidatePolicy(project, task, feature), report.candidate.base);
+  req(check.integrated && check.identity.head === task.candidate && !check.dirty.length &&
+    Object.keys(check.identity.files).length &&
+    evaluate('project/merge', project.effective.gates['project/merge'], reports, check.identity, task, project) === 'PASS',
+    'invalid-merge-proof');
+  return report;
+}
+
 export function verify(root: string, checkout: string, id: string, to: string, diagnose: Diagnostics) {
   const project = configuration(root), {target, source, effective, config} = project;
   const code = configuration(checkout);
@@ -73,9 +92,9 @@ export function verify(root: string, checkout: string, id: string, to: string, d
   const matches = data.tasks.filter(t => t.id === id);
   req(matches.length === 1, 'unknown-or-ambiguous-task');
   const [task] = matches, external = config.review.external.policy;
-  const {stage, candidate: recorded, evidence, reviewIterations, blocker, ...scope} = task;
+  const {stage, candidate: recorded, evidence, reviewIterations, blocker} = task;
   const feature = data.features?.find(f => f.id === task.feature);
-  const policy = digest(canonical({config, effective, scope, feature}));
+  const policy = candidatePolicy(project, task, feature);
   const delivery = ['pr-open', 'merged', 'done'].includes(to), merge = ['merged', 'done'].includes(to);
   const reports = readReports(target, source, task, data.findings);
   const receipt = merge ? reports.get('project/merge')?.[0] : undefined;
