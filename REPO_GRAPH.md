@@ -20,6 +20,8 @@
 - `src/lifecycle.ts`: three-way plans, locks, apply, migration, uninstall and recovery.
 - `src/diagnostics.ts`: roadmap progress check, task-ledger validation and drift diagnostics.
 - `src/candidate.ts`: local Git identity, changed paths and checkout integrity.
+- `src/docs-lock.ts` owns shared document snapshots and coordination. `src/git.ts` runs local Git for locks and
+  worktrees.
 - `src/worktrees.ts` owns inventory, merge reconciliation, removal and ledger receipts.
 - `src/specification.ts` checks feature assignments, open decisions and per-criterion coverage.
 - `src/verify.ts`: scoped evidence and proposed ledger transitions. See [verification](docs/VERIFY.md).

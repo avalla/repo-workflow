@@ -1,5 +1,8 @@
 # CLI modules
 
+[Shared document coordination](../docs/USAGE.md#coordinate-shared-documents) uses the common Git directory. Worker
+briefs protect configured state paths. Worktree removal takes the same lock for its ledger write.
+
 The separate [worktrees command](../docs/VERIFY.md#worktree-cleanup) combines Git inventory, optional GitHub reads and
 the task ledger. Only an explicit removal token enables writes. Principal startup reads local inventory only.
 

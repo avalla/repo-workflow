@@ -74,10 +74,19 @@ from a context that did not author it, then the configured external review (for 
 fix/re-review loops bounded by `maxReviewIterations`. Candidates are integrated one at a time and finished according to
 `delivery.integration`. See [orchestrate-delivery](../skills/orchestrate-delivery/SKILL.md),
 [integrate-delivery](../skills/integrate-delivery/SKILL.md) and [external-review](../skills/external-review/SKILL.md).
-The harness runs the agents; the CLI only installs guidance and checks the ledger. With `nativeEntryPoints`,
-installation adds `repo-workflow-worker` and `repo-workflow-reviewer` agents for each selected native harness: subagents
-and a `/repo-workflow-deliver` command under `.claude/` for `claude-code`, custom agents under `.codex/agents/` for
-`codex`.
+The harness runs the agents. The principal maintains the ledger and
+[inspects worktrees](USAGE.md#inspect-worktrees-after-a-merge) at startup and after integration. A merge leaves the
+checkout in place until an authorized operator explicitly removes it. For existing installations,
+[review the update plan](USAGE.md#update-migrate-and-uninstall) to refresh the orchestration and integration skills.
+Keep older worktrees without a unique ledger assignment for manual review.
+
+With `nativeEntryPoints`, installation adds `repo-workflow-worker` and `repo-workflow-reviewer` agents for each selected
+native harness: subagents and a `/repo-workflow-deliver` command under `.claude/` for `claude-code`, custom agents under
+`.codex/agents/` for `codex`.
+
+Use one coordination checkout for shared state. Give workers unique task IDs and report paths. Check the
+[shared document procedure](USAGE.md#coordinate-shared-documents) when several sessions use the repository. Keep
+project-specific same-PR requirements by consolidating before the independent review.
 
 ## Qualify a harness
 

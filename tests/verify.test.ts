@@ -231,3 +231,23 @@ test('feature specification through PR handoff requires current evidence per cri
   spec.need = 'x'.repeat(401);
   expect(() => check('pr-open')).toThrow('schema-validation: tasks');
 }, 60000);
+
+test('principal contributions preserve bounded worker paths and bind the final review', () => {
+  const {checkout, git, task, check, report, review} = fixture();
+  task.paths.push('docs/sessions/t.md');
+  fs.mkdirSync(checkout + '/docs/sessions', {recursive: true});
+  fs.writeFileSync(checkout + '/docs/sessions/t.md', 'local report');
+  fs.appendFileSync(checkout + '/docs/STATUS.md', 'consolidated');
+  git('add', '.'); git('commit', '-qm', 'handoff');
+  task.candidate = git('rev-parse', 'HEAD');
+  expect(check().findings).toContainEqual({code: 'outside-task-scope', result: 'BLOCKED'});
+  task.principalPaths = ['docs/STATUS.md'];
+  const candidate = check().candidate;
+  report('documentation-current', {candidate}); report('synthetic', {candidate});
+  report('independent-review', {...review, candidate});
+  expect(check().ready).toBe(true);
+  task.principalPaths.push('ROADMAP.md');
+  expect(check().gates['project/independent-review'].result).toBe('STALE');
+  task.principalPaths.push('docs/tasks.json');
+  expect(check().findings).toContainEqual({code: 'invalid-principal-path:t', result: 'BLOCKED'});
+});

@@ -70,6 +70,15 @@ indicates invalid input or inspection failure. Inspect `findings` and each gate'
 and `result`. The command never updates the ledger, executes configured commands, contacts a remote, opens a PR or
 approves a merge. Both `completion` and `authorized` remain false.
 
+## Principal contributions
+
+Assign the worker report explicitly, for example `"paths": ["apps/web", "docs/sessions/web.md"]` for task `web`. Before
+review the principal can add `"principalPaths": ["docs/STATUS.md", "REPO_GRAPH.md"]` to the coordination ledger for
+files included during consolidation. Only the exact configured status, map or roadmap path is valid. The ledger stays
+outside this list. These paths belong to the principal and confer no worker authority. Inspect the worker diff before
+adding shared edits. Git alone cannot attest authorship. The scope is bound into candidate policy and the complete diff
+still determines applicable gates. Regenerate evidence after scope changes.
+
 ## Worktree cleanup
 
 Run from the framework checkout against the coordination root. At startup the principal brief includes local counts when

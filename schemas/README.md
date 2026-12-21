@@ -44,5 +44,8 @@ without the complete candidate and gate-specific proof.
 Optional project `routing` is a nonempty array of literal relative paths with minimum levels `light`, `standard` or
 `critical`. Overlapping rules take the maximum. See [task routes](../README.md#adaptive-workflow).
 
+Optional task `principalPaths` declares [principal contributions](../docs/VERIFY.md#principal-contributions). Ledger
+validation limits it to exact configured status, map and roadmap files.
+
 The [feature specification](../docs/VERIFY.md#feature-specifications) is optional in the task ledger. Linked tasks use
 acceptance IDs. The optional evidence field `criteria` lists the IDs actually checked by that report.

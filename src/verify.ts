@@ -88,7 +88,7 @@ export function verify(root: string, checkout: string, id: string, to: string, d
   const project = configuration(root), {target, source, effective, config} = project;
   const code = configuration(checkout);
   req(config.state.tasks && effective.delivery.base, 'verification-requires-ledger-and-base');
-  const data = readLedger(target, source, config.state.tasks, effective.execution);
+  const data = readLedger(target, source, config.state.tasks, effective.execution, config.state);
   const matches = data.tasks.filter(t => t.id === id);
   req(matches.length === 1, 'unknown-or-ambiguous-task');
   const [task] = matches, external = config.review.external.policy;
@@ -112,10 +112,11 @@ export function verify(root: string, checkout: string, id: string, to: string, d
   if (!paths.length) block('empty-candidate');
   if (recorded !== identity.head) block('ledger-head-mismatch');
   if (!task.owner?.trim() || blocker) block('invalid-task-ownership-or-blocker');
-  if (paths.some(path => !task.paths.some((p: string) => touches(path, p)))) block('outside-task-scope');
+  if (paths.some(path => !task.paths.some((p: string) => touches(path, p)) &&
+      !task.principalPaths?.includes(path))) block('outside-task-scope');
   if (!transitions(effective.delivery.integration, external)[stage]?.includes(to)) block('invalid-transition');
   const projected = data.tasks.map(t => t === task ? {...task, stage: to} : t);
-  for (const f of checkLedger(target.root, projected, effective.execution).findings)
+  for (const f of checkLedger(target.root, projected, effective.execution, config.state).findings)
     if (!findings.some(x => x.code === f.code)) findings.push(f);
 
   if (config.integrations.ci !== null) gates['integration/ci'] = {category: 'ci', required: true, applicable: true};

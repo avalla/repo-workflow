@@ -15,8 +15,9 @@ owner approves merge.
    conflicts without discarding either side, and record the new candidate. If its diff changed or the base changed code
    it relies on, even without conflicts, the review no longer covers it; return the task to `reviewing`.
 2. Verify locally: rerun applicable gates on the integrated candidate. Never report PASS from an earlier candidate.
-3. Finish per integration mode. Remote CI is verified on the exact pushed head; QUEUED, RUNNING, CANCELLED and SKIPPED
-   are not PASS.
+3. Recheck the target before integration. On drift reconcile, revalidate and renew affected reviews. Finish per
+   integration mode. Remote CI is verified on the exact pushed head; QUEUED, RUNNING, CANCELLED and SKIPPED are not
+   PASS.
    - `pr`: push the branch when authorized and open a PR against `base`, then wait for its checks on that head. Record
      URL, base, head, checks, reviews and unresolved findings. Stop; merging is a separate owner decision. Stage
      `pr-open`.
@@ -29,9 +30,9 @@ owner approves merge.
      other required gate PASS (including CI on a pushed candidate branch when CI runs on branches), merge into `base`
      with `mergeMethod`, then confirm post-merge checks on `base`. Record base before, candidate head, merge commit and
      evidence.
-4. Record merge, update docs, status, roadmap and ledger, verify done. On resume or after merge run `worktrees` (add
-   `--remote` for authorized GitHub reads). With cleanup authority and exclusive access, repeat with `--remove <token>`
-   per fresh plan. Keep branches.
+4. Record merge, follow update-docs for shared updates, release docs-lock and verify done. On resume or after merge run
+   `worktrees` (add `--remote` for authorized GitHub reads). With cleanup authority and exclusive access, repeat with
+   `--remove <token>` per fresh plan. Keep branches.
 
 Missing access, protection or approvals block delivery. Record why. Never bypass protection, force-push shared branches
 or rewrite published history without explicit authority. Load core policy and profiles on demand.

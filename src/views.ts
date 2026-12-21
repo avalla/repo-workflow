@@ -41,7 +41,7 @@ export function brief(config: Document, effective: Document, report: Document, r
     t.id === task?.id || dependencies.includes(t)) : assignments) : reviewer ? undefined : dependencies;
   const assignment = reviewer && task ? {
     id: task.id, kind: task.kind, title: task.title, acceptance: task.acceptance, paths: task.paths,
-    candidate: task.candidate, evidence: task.evidence,
+    ...(task.principalPaths ? {principalPaths: task.principalPaths} : {}), candidate: task.candidate, evidence: task.evidence,
   } : task;
   const {current, map, decisions, evidence} = config.state;
   return {

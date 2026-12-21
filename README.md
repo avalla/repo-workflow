@@ -283,12 +283,18 @@ Link tasks to [a bounded feature specification](docs/VERIFY.md#feature-specifica
 `doctor` before implementation to find unresolved decisions and criteria without owners. Use `context` for the assigned
 requirements and `verify` for per-criterion technical evidence and independent review.
 
+### Coordinate parallel documentation
+
+Workers write one report per task and update their own module documentation. The principal reconciles status, map,
+roadmap and ledger under a [shared Git worktree lock](docs/USAGE.md#coordinate-shared-documents) before final review.
+
 ### Clean up merged worktrees
 
 The principal context shows a local inventory summary for projects with a ledger. At startup and after integration, run
-`bun run cli worktrees --root ../project`. This is a dry run. Add `--remote` with authorization to reconcile GitHub
-merges including squash and rebase. Review the [cleanup and recovery procedure](docs/VERIFY.md#worktree-cleanup) before
-removing a checkout. Branches are preserved.
+`bun run cli worktrees --root ../project`. [Interpret the dry run](docs/USAGE.md#inspect-worktrees-after-a-merge) before
+selecting a checkout. Add `--remote` with authorization to reconcile GitHub merges including squash and rebase. Review
+the [cleanup and recovery procedure](docs/VERIFY.md#worktree-cleanup) before removing a checkout. Branches are
+preserved.
 
 ### Verify a ledger transition
 

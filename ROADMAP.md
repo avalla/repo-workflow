@@ -1,6 +1,6 @@
 # Roadmap
 
-Progress: **100% — 84/84 checklist items complete; 16/16 milestones complete.** Items have equal weight; this measures
+Progress: **100% — 90/90 checklist items complete; 17/17 milestones complete.** Items have equal weight; this measures
 completed scope, not effort, time or delivery certification. Count only checked items below. Round
 `100 × completed / total` to the nearest whole percent. Blocked or unverified items stay unchecked; update counts
 whenever scope or evidence changes.
@@ -23,6 +23,7 @@ whenever scope or evidence changes.
 | M14 — Real Project Qualification                   | 4/4   | 100%     | Bounded local replay complete                |
 | M15 — Continuous Improvement                       | 4/4   | 100%     | Matched regression evidence                  |
 | M16 — Worktree Lifecycle and Cleanup               | 4/4   | 100%     | Local Git and simulated GitHub               |
+| M17 — Parallel-safe documentation                  | 6/6   | 100%     | Linked worktree qualification                |
 
 ## Milestone 1 — contracts and extracted content
 
@@ -332,3 +333,14 @@ Evidence: [protected pilot and native measurements](docs/sessions/m9-native.md),
 - [x] Record cleanup in the ledger without changing delivery gates. Document interruption recovery and test retention.
 
 [M16 verification and boundaries](docs/sessions/m16-worktrees.md)
+
+## Milestone 17 — Parallel-safe documentation
+
+- [x] Reserve shared state for the principal and flag conflicting worker scope.
+- [x] Assign distinct reports and detect overlapping report ownership.
+- [x] Consolidate serially before candidate review, preserving same-PR requirements.
+- [x] Coordinate linked worktrees with an exclusive lock and explicit recovery.
+- [x] Detect stale local inputs and require base rechecks across clones.
+- [x] Exercise three parallel branches and preserve all evidence.
+
+[M17 qualification](docs/sessions/m17-docs.md)

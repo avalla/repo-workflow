@@ -128,6 +128,21 @@ test('role briefs retain policy and diagnostics, isolate review and reject ambig
   const paths = ['apps/web/src/a.ts'];
   const worker = context(root, 'worker', 'web', paths);
   expect(worker.task).toEqual(task);
+  expect(worker.documentation.report).toBe(config.state.evidence + '/web.md');
+  for (const name of [config.state.current, config.state.map, config.state.roadmap, config.state.tasks]) {
+    expect(context(root, 'worker', 'web', [name.toUpperCase()]).findings)
+      .toContainEqual({code: 'principal-only:' + name, result: 'BLOCKED'});
+  }
+  const evidence = config.state.evidence;
+  write([task, {...task, id: 'api', paths: [worker.documentation.report]}]);
+  expect(context(root, 'worker', 'web').findings).toContainEqual({code: 'task-report-overlap:web:api', result: 'BLOCKED'});
+  expect(context(root, 'worker', 'web', [evidence + '/api.md']).findings)
+    .toContainEqual({code: 'reserved-report:api', result: 'BLOCKED'});
+  config.state.evidence = 'docs'; save();
+  write([{...task, id: 'status'}]);
+  expect(context(root, 'worker', 'status').findings)
+    .toContainEqual({code: 'principal-only:' + config.state.current, result: 'BLOCKED'});
+  config.state.evidence = evidence; save(); write([task]);
   const summary = (reuse?: string) => context(root, 'worker', task.id, paths, true, reuse);
   fs.mkdirSync(root + '/apps/web/src', {recursive: true});
   fs.writeFileSync(root + '/' + paths[0], 'initial');

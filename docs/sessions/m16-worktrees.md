@@ -20,5 +20,15 @@ separate from delivery status. A cleanup receipt cannot satisfy a gate or releas
 ## Limits
 
 The operator must serialize writers. Git removal and ledger replacement are separate operations. Interrupted cleanup
-requires manual reconciliation. The local base branch must exist. Unowned legacy checkouts require manual review. No
-existing project was updated or cleaned. No remote PR, CI, branch deletion or deployment was attempted.
+requires manual reconciliation. The local base branch must exist. Unowned legacy checkouts require manual review. The
+original implementation tests used temporary projects only.
+
+## Local rollout
+
+Three local adoption branches received the orchestration and integration skills from `8d7e28e`. Each project records its
+inventory in `docs/sessions/2026-12-21-m16-worktrees.md`. A repeat update found no changes or conflicts. All worktrees
+were retained. GitHub reconciliation and removal on these projects remain untested.
+
+The [usage guide](../USAGE.md#inspect-worktrees-after-a-merge) explains how to interpret the dry run. The
+[adoption guide](../ADOPTION.md#orchestrated-delivery) covers existing installations. This documentation refresh changes
+no CLI behavior, configuration, module boundaries or milestone scope.

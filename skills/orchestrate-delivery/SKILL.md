@@ -15,10 +15,10 @@ scope, ledger, integration, evidence and handoff. The CLI launches no agents.
    other worktrees. Record branch and worktree in the ledger. Never let two workers write the same checkout.
 3. Fan out at most maxParallel writing tasks whose dependencies are `merged` or `done`. Brief each worker with its task,
    owned paths, relevant contracts and gates only. Use `context --role worker --task <id> --compact`. Repeat
-   `--affected` for all changed paths once known. Workers follow their route, update affected docs, run authorized
-   checks and report diff and evidence; they never merge, push or edit the ledger.
+   `--affected` for all changed paths once known. Workers run authorized checks, update owned docs and their task report
+   only (update-docs). No push or merge. Lock shared writes per update-docs.
 4. Verify: inspect each actual diff and evidence against its acceptance criteria; a completion message is not proof.
-   Record candidate identity and move the task to `reviewing`.
+   Consolidate per update-docs before freezing the candidate for review.
 5. Review: use a separate `--role reviewer` brief with frozen diff, base and affected paths. For small changes see
    review-change snapshots. Obtain review-change from a context that authored neither the task nor its integration. Then
    run external-review when configured. Findings move the task to `fixing`; the worker fixes, the principal re-verifies

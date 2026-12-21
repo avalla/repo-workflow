@@ -1,7 +1,8 @@
 # Contract tests
 
 Run `bun test --timeout 120000 tests/worktrees.test.ts` for real temporary Git worktrees, local merge proofs, retention,
-interruption and simulated GitHub replies. No personal worktrees or remote services are used.
+interruption, simulated GitHub replies and three parallel documentation branches. The lock tests exercise stale
+snapshots, exclusion, recovery and protection of cleanup receipts. No personal worktrees or remote services are used.
 
 Run `bun run check` from the repository root. See [fixture coverage](fixtures/README.md) for representative projects.
 Run `bun test tests/verify.test.ts` for delivery verification. These tests create temporary local Git repositories with

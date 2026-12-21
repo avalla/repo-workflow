@@ -122,6 +122,70 @@ Applicability never proves execution or gate completion. Load selected skills on
 bindings, budgets and interrupted transactions. Successful diagnostics do not mean required review, CI, engine or
 hardware checks ran. No completion PASS is issued.
 
+## Coordinate shared documents
+
+In orchestrated projects, assign a unique task ID and report under the configured evidence directory. Workers update
+owned module docs and record proposed changes to status, map and roadmap in that report. Check `context --role worker`
+with the actual changed paths via repeated `--affected` before consolidation. A worker assignment or reported path
+overlapping a shared document yields a blocking `principal-only` finding. Narrow broad assignments first. Include the
+report in task `paths`. For [principal contributions](VERIFY.md#principal-contributions) add only the exact shared
+candidate files to `principalPaths` before freezing.
+
+Use one agreed Git coordination checkout with an existing HEAD. Only files under the selected root are versioned by this
+check. The principal takes short, exclusive turns for ledger planning, consolidation and handoff. Run from the framework
+checkout. Choose a unique lowercase owner ID. Read the revision **before** preparing edits, then use the returned token
+to check immediately before writing.
+
+```sh
+bun run cli docs-lock --root ../my-project
+bun run cli docs-lock --root ../my-project --acquire "$REVISION" --owner session-42
+bun run cli docs-lock --root ../my-project --check "$TOKEN"
+# Apply the reviewed batch, verify the diff and preserve unrelated entries.
+bun run cli docs-lock --root ../my-project --release "$TOKEN"
+```
+
+Consolidate one task at a time against the latest integrated state. Keep status concise, update the map only for
+structural changes and preserve other tasks' evidence. Include required changes in the same candidate before review.
+Keep ledger updates in the coordination checkout. Run worktree removal separately as it takes this lock itself.
+
+The revision covers the checkout, HEAD, branch, configuration, local base and origin tracking refs, shared files and
+their index entries. A failed check means stop, release your own lock and re-read. After intentional edits release
+without repeating the pre-write check. Release records no approval and never undoes edits. If busy, wait for the owner
+and start from a fresh revision. When interrupted, inspect the lock, confirm the owner has stopped, reconcile partial
+edits and only then use `docs-lock --root ../my-project --recover "$TOKEN"` with the exact abandoned token. No expiry.
+If the marker is damaged, stop all writers and inspect the common Git directory manually.
+
+The lock is advisory across linked worktrees. It cannot stop unrelated editors or serialize separate clones. The command
+reads local Git data only. Before cross-machine integration verify the actual remote base and candidate with authorized
+access, serialize through the integration branch or merge queue and repeat checks and review on drift. Without access
+leave remote verification pending. Never resolve a conflict by discarding one side wholesale.
+
+## Inspect worktrees after a merge
+
+Run the inventory at session start and after integration. Point `--root` at the coordination checkout containing the
+task ledger, even when the change landed in a different checkout.
+
+```sh
+bun run cli worktrees --root ../my-project --dry-run
+```
+
+Read `entries` in the JSON result. With `dryRun: true`, the command removes nothing. For `action: keep`, start with the
+reported reason.
+
+| Reason                  | Next step                                                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `protected-checkout`    | Leave the main checkout and any checkout containing the coordination root or current directory in place.               |
+| `protected-ref-or-path` | Check for a lock, a prunable entry, a detached head or the base branch. Preserve these checkouts.                      |
+| `unowned-or-shared`     | Compare the path and branch with the ledger. Review legacy worktrees with their owners.                                |
+| `identity-mismatch`     | Compare the recorded candidate with the current head and check for a previous cleanup receipt. Preserve later commits. |
+| `ledger-not-ready`      | Check the task stage, owner, blockers and ledger diagnostics. Look for an interrupted cleanup journal.                 |
+| `remote-required`       | For a plain PR at `pr-open`, repeat the dry run with `--remote` only if authorized to query GitHub.                    |
+| `untracked-or-ignored`  | Inspect local files, including ignored dependencies and secrets, before deciding what to preserve.                     |
+
+For `action: remove`, review the path, task, head and merge proof. The token identifies one proposed removal. Follow the
+[cleanup and recovery procedure](VERIFY.md#worktree-cleanup) before using it. A successful removal keeps the branch and
+records a receipt without advancing the task. Rebuild the inventory before selecting another worktree.
+
 ## Output modes and role briefs
 
 The default full JSON is also available with `--full`. Add `--compact` for one-line JSON with equivalent decoded data
@@ -164,6 +228,7 @@ Select the intended pinned source checkout and install its locked dependencies, 
 
 ```sh
 bun run cli update --root ../my-project > /tmp/update.json
+# Review update.json before applying it.
 bun run cli apply --root ../my-project --plan /tmp/update.json
 bun run cli migrate --root ../my-project > /tmp/migration.json
 # Review migration.json, then use apply with that file.
@@ -171,10 +236,10 @@ bun run cli uninstall --root ../my-project > /tmp/uninstall.json
 # Review uninstall.json, then use apply with that file.
 ```
 
-These commands only print plans. `plan --operation update|migrate|uninstall` is equivalent. `migrate` normalizes
-supported schema-v1 locks, including M2 locks, through the current renderer; it may include ordinary update changes.
-Unknown future schemas are rejected. Configuration schema remains v1, framework content release 0.1.0, generator 0.2.0.
-Regenerate Python M2 plans with Bun.
+Only the `apply` step above writes the reviewed plan to the project. `plan --operation update|migrate|uninstall`
+generates the same plan as the corresponding planning command. `migrate` normalizes supported schema-v1 locks, including
+M2 locks, through the current renderer; it may include ordinary update changes. Unknown future schemas are rejected.
+Configuration schema remains v1, framework content release 0.1.0, generator 0.2.0. Regenerate Python M2 plans with Bun.
 
 Updates compare installed base, local contents and new output. Unchanged files receive new output; local-only
 edits/deletions survive; divergent edits or modified removals conflict and prevent apply. AGENTS comparisons cover its

@@ -88,14 +88,20 @@ function checkout(root: string, worktree: string | null) {
   try {return fs.realpathSync(resolved);} catch {return resolved;}
 }
 
+export const taskReport = (evidence: string, id: string) => evidence + '/' + id + '.md';
+
 // Validates the orchestration ledger: schema, references, cycles, path ownership and parallel limits (F2).
-export function readLedger(target: Inputs, source: Inputs, file: string, execution: Document): {tasks: Document[], findings: Finding[], features?: Document[]} {
+export function readLedger(target: Inputs, source: Inputs, file: string, execution: Document, memory: Document): {tasks: Document[], findings: Finding[], features?: Document[]} {
   if (!fs.existsSync(target.track(file))) return {tasks: [], findings: [{code: 'task-ledger-missing:' + file, result: execution.mode === 'orchestrated' ? 'BLOCKED' : 'WARNING'}]};
   const ledger = target.json(file); validate(source, 'tasks', ledger);
-  return {...checkLedger(target.root, ledger.tasks, execution), features: ledger.features};
+  return {...checkLedger(target.root, ledger.tasks, execution, memory), features: ledger.features};
 }
-export function checkLedger(root: string, tasks: Document[], execution: Document) {
+export function checkLedger(root: string, tasks: Document[], execution: Document, memory?: Document) {
+  const evidence = memory?.evidence;
   const findings: Finding[] = [], ids = new Map(tasks.map(t => [t.id, t]));
+  for (const t of tasks) if (t.principalPaths?.some((p: string) =>
+    !memory || ![memory.current, memory.map, memory.roadmap].includes(p)))
+    findings.push({code: 'invalid-principal-path:' + t.id, result: 'BLOCKED'});
   if (ids.size !== tasks.length) findings.push({code: 'task-duplicate-id', result: 'BLOCKED'});
   for (const t of tasks) for (const d of t.dependsOn) if (!ids.has(d) || d === t.id) findings.push({code: `task-unknown-dependency:${t.id}:${d}`, result: 'BLOCKED'});
   const state = new Map<string, number>();
@@ -107,6 +113,9 @@ export function checkLedger(root: string, tasks: Document[], execution: Document
   const active = tasks.filter(t => ACTIVE.includes(t.stage));
   for (let i = 0; i < active.length; i++) for (let j = i + 1; j < active.length; j++) {
     const [a, b] = [active[i], active[j]];
+    if (evidence && (a.paths.some((p: string) => overlaps(p, taskReport(evidence, b.id))) ||
+        b.paths.some((p: string) => overlaps(p, taskReport(evidence, a.id)))))
+      findings.push({code: `task-report-overlap:${a.id}:${b.id}`, result: 'BLOCKED'});
     if (a.paths.some((p: string) => b.paths.some((q: string) => overlaps(p, q)))) findings.push({code: `task-path-overlap:${a.id}:${b.id}`, result: 'BLOCKED'});
     // Disjoint paths are not enough: two writers in one checkout share the index and commits.
     if (CHECKOUT.includes(a.stage) && CHECKOUT.includes(b.stage) && (checkout(root, a.worktree) === checkout(root, b.worktree) || a.branch && a.branch === b.branch))

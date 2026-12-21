@@ -6,14 +6,8 @@ import {checkLedger} from './diagnostics';
 import {atomic, canonical, decode, digest, requireThat as req, validate, type Document} from './io';
 import {verifiedMerge} from './verify';
 import {configuration} from './lifecycle';
-
-function git(root: string, ...args: string[]) {
-  const bytes = execFileSync('git', ['--no-optional-locks', '--no-replace-objects', '-c', 'core.fsmonitor=false',
-    '-c', 'core.hooksPath=/dev/null', ...args], {cwd: root, stdio: ['ignore', 'pipe', 'pipe'],
-    env: {PATH: process.env.PATH, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1',
-      GIT_NO_LAZY_FETCH: '1', GIT_ALLOW_PROTOCOL: ''}});
-  return new TextDecoder('utf-8', {fatal: true}).decode(bytes);
-}
+import {git} from './git';
+import {docsLock} from './docs-lock';
 
 function inventory(root: string) {
   req(git(root, 'rev-parse', '--show-prefix') === '\n', 'checkout-root-required');
@@ -77,6 +71,12 @@ function clean(dir: string, base: string, task: Document, common: string) {
 }
 
 export function worktrees(root: string, remote = false, token?: string): Document {
+  if (token === undefined) return reconcile(root, remote);
+  const lock = docsLock(root, {owner: 'worktree-cleanup', acquire: docsLock(root).revision});
+  try {return reconcile(root, remote, token);} finally {docsLock(root, {release: lock.token});}
+}
+
+function reconcile(root: string, remote: boolean, token?: string): Document {
   const project = configuration(root), {config, target, source, effective} = project;
   root = target.root;
   const rows = inventory(root), file = config.state.tasks;
@@ -87,7 +87,7 @@ export function worktrees(root: string, remote = false, token?: string): Documen
   const ledger = file ? decode(original) : {schemaVersion: 1, tasks: []};
   validate(source, 'tasks', ledger);
   const tasks: Document[] = ledger.tasks;
-  const blocked = checkLedger(root, tasks, effective.execution).findings.some(f => f.result === 'BLOCKED');
+  const blocked = checkLedger(root, tasks, effective.execution, config.state).findings.some(f => f.result === 'BLOCKED');
   const {base, integration} = effective.delivery;
   const resolve = (t: Document) => {
     const dir = path.resolve(root, t.worktree || '.');

@@ -43,6 +43,12 @@
               "null"
             ]
           },
+          "principalPaths": {
+            "type": "array",
+            "items": {"$ref": "common.schema.json#/$defs/path"},
+            "uniqueItems": true,
+            "minItems": 1
+          },
           "paths": {
             "type": "array",
             "items": {

@@ -3,15 +3,16 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import {parseArgs} from 'node:util';
 import {canonical, checked, decode, Inputs, requireThat as req, type Document} from './io';
-import {driftFindings, readLedger, prArgv, prState, roadmapReport, type Finding} from './diagnostics';
+import {taskReport, driftFindings, readLedger, prArgv, prState, roadmapReport, type Finding} from './diagnostics';
 import {usage} from './usage';
 import {startup, worktrees} from './worktrees';
 import {brief, contextSummary, planView, relevantGates} from './views';
 import {verify as verifyTransition} from './verify';
 import {specification} from './specification';
 import {routing} from './routing';
-import {gateReport} from './compose';
-import {apply, configuration, plan, readLock, recover, type Operation, type Plan} from './lifecycle';
+import {docsLock, sharedDocs} from './docs-lock';
+import {gateReport, overlapsScope} from './compose';
+import {apply, configuration, plan, readLock, recover as recoverTransaction, type Operation, type Plan} from './lifecycle';
 import {block, policyFiles} from './render';
 import {initialize, interactiveInit} from './init';
 
@@ -33,7 +34,7 @@ export function doctor(root: string, task = 'feature', affected: string[] = [], 
 }
 type Project = ReturnType<typeof configuration>;
 function ledger({config, target, source, effective}: Project) {
-  return config.state.tasks ? readLedger(target, source, config.state.tasks, effective.execution) : undefined;
+  return config.state.tasks ? readLedger(target, source, config.state.tasks, effective.execution, config.state) : undefined;
 }
 export function context(root: string, role: string, id?: string, affected: string[] = [], summary = false, reuse?: string): Document {
   req(['principal', 'worker', 'reviewer'].includes(role), 'invalid-role');
@@ -44,8 +45,21 @@ export function context(root: string, role: string, id?: string, affected: strin
   const task = matches[0];
   const scope = project.config.routing && affected.length && task ? [...new Set<string>([...affected, ...task.paths])] : affected;
   const report = diagnose(project, task?.kind ?? 'feature', scope, false, data, task);
+  const documentation = role === 'worker' ? {report: taskReport(project.config.state.evidence, task.id),
+    principalOnly: sharedDocs(project.config.state)} : undefined;
+  if (documentation) {
+    for (const other of tasks) {
+      if (other !== task && [...task.paths, ...affected].some(p => overlapsScope(p, taskReport(project.config.state.evidence, other.id))))
+        report.findings.push({code: 'reserved-report:' + other.id, result: 'BLOCKED'});
+    }
+    for (const name of documentation.principalOnly) {
+      if ([...task.paths, ...affected, documentation.report].some(p => overlapsScope(p, name)))
+        report.findings.push({code: 'principal-only:' + name, result: 'BLOCKED'});
+    }
+  }
   if (role === 'reviewer' && !task.candidate) report.findings.push({code: 'missing-review-candidate:' + task.id, result: 'BLOCKED'});
   const view = {...brief(project.config, project.effective, report, role, task, tasks, scope),
+    ...(documentation ? {documentation} : {}),
     ...(role === 'principal' && data ? {worktrees: startup(project.target.root)} : {}),
     ...(report.specification ? {specification: report.specification} : {})};
   if (!summary) return view;
@@ -106,6 +120,7 @@ const HELP = `Repo Workflow (Bun) — local workflow configuration; never execut
 init       --root <new-or-existing-folder> [--from <config.json>] [--dry-run]
 inspect    --root <folder> [--task feature|bugfix|docs|research|release] [--affected <path>]...
 usage      --file <exclusive-usage.json>
+docs-lock  --root <folder> [--acquire <revision> --owner <id> | --check <token> | --release <token> | --recover <token>]
 worktrees  --root <coordination-folder> [--remote] [--dry-run | --remove <reviewed-token>]
 context    --root <folder> --role principal|worker|reviewer [--task <ledger-id>] [--affected <path>]...
 plan       --root <folder> [--operation install|update|migrate|uninstall] [--summary | --file <path>]
@@ -136,7 +151,8 @@ export async function main(argv = process.argv.slice(2)) {
       transaction: {type: 'string'}, direction: {type: 'string'}, from: {type: 'string'},
       'dry-run': {type: 'boolean', default: false}, help: {type: 'boolean', short: 'h'},
       remote: {type: 'boolean', default: false}, file: {type: 'string'},
-      remove: {type: 'string'},
+      remove: {type: 'string'}, acquire: {type: 'string'}, owner: {type: 'string'},
+      check: {type: 'string'}, release: {type: 'string'}, recover: {type: 'string'},
     }});
     if (values.help || !positionals.length) {process.stdout.write(HELP); return 0;}
     req(positionals.length === 1, 'one-operation-required'); const operation = positionals[0];
@@ -151,8 +167,13 @@ export async function main(argv = process.argv.slice(2)) {
     req(values.role === undefined || operation === 'context', 'unsupported-role');
     req(operation === 'verify' || values.checkout === undefined && values.to === undefined, 'unsupported-transition');
     req(operation === 'verify' || operation === 'context' || ['feature', 'bugfix', 'docs', 'research', 'release'].includes(values.task ?? 'feature'), 'invalid-task');
+    const {acquire, owner, check, release, recover} = values;
+    req(operation === 'docs-lock' || [acquire, owner, check, release, recover].every(v => v === undefined), 'unsupported-docs-action');
     let result: any;
     switch (operation) {
+      case 'docs-lock':
+        req(argv.every(arg => !arg.startsWith('-') || /^--(root|compact|full|acquire|owner|check|release|recover)(=|$)/.test(arg)), 'invalid-docs-options');
+        result = docsLock(values.root, {acquire, owner, check, release, recover}); break;
       case 'worktrees':
         req(!values.task && !values.affected.length, 'worktrees-requires-full-inventory');
         result = worktrees(values.root, values.remote, values.remove); break;
@@ -169,7 +190,7 @@ export async function main(argv = process.argv.slice(2)) {
       case 'plan': req(['install', 'update', 'migrate', 'uninstall'].includes(values.operation), 'invalid-plan-operation'); result = plan(values.root, values.operation as Operation); break;
       case 'update': case 'uninstall': case 'migrate': result = plan(values.root, operation); break;
       case 'apply': req(values.plan, 'apply-requires-plan'); result = apply(decode(fs.readFileSync(values.plan)) as Plan, values.root); break;
-      case 'recover': req(values.transaction && ['resume', 'rollback'].includes(values.direction ?? ''), 'recover-requires-transaction-and-direction'); result = recover(values.root, values.transaction, values.direction as 'resume' | 'rollback'); break;
+      case 'recover': req(values.transaction && ['resume', 'rollback'].includes(values.direction ?? ''), 'recover-requires-transaction-and-direction'); result = recoverTransaction(values.root, values.transaction, values.direction as 'resume' | 'rollback'); break;
       default: throw new Error('unknown-operation: ' + operation);
     }
     if (planning && (values.summary || values.file !== undefined)) result = planView(result, values.file);

@@ -1,17 +1,16 @@
 # Core operating policy
 
-Name the objective, bounded scope, acceptance checks, dependencies and owning paths before changing software. Read the
-owning architecture and accepted ADRs. A proposed ADR does not silently become accepted through implementation; bounded
-experiments must label their provisional decisions. Use project-owned sources of truth rather than duplicating status
-across tools.
+Define scope, acceptance, dependencies and ownership before edits. Read the owning architecture and accepted ADRs. A
+proposed ADR does not silently become accepted through implementation; bounded experiments must label their provisional
+decisions. Keep status in project files.
 
 Update affected documentation in the same change as implementation: usage, configuration, API and workflow guides must
-describe the resulting behavior. Update current status and the owning report; update the roadmap, repository map and
-ADRs when scope, structure or decisions change. Verify links and examples before handoff. The documentation-current gate
-requires this evidence; record why any document needs no change. update-docs owns module READMEs, session refresh and
-Prettier rules. Integrate per configured delivery: a PR records URL, base and current head; merge modes also need
-approval-merge and a recorded merge commit. Missing access or authority leaves delivery gates incomplete. A PR grants no
-merge, publish or deploy authority.
+describe the resulting behavior. Workers report locally. The principal or solo agent updates status and the owning
+report. Refresh roadmap, map and ADRs when scope, structure or decisions change. Verify links and examples before
+handoff. The documentation-current gate requires this evidence; record why any document needs no change. update-docs
+owns module READMEs, session refresh and Prettier rules. Integrate per configured delivery: a PR records URL, base and
+current head; merge modes also need approval-merge and a recorded merge commit. Missing access or authority leaves
+delivery gates incomplete. A PR grants no merge, publish or deploy authority.
 
 Maintain the roadmap as checklists of concrete outcomes per milestone, optionally grouped under `### F<n> — name`
 feature headings, with completed/total items and whole-percent progress per feature, milestone and project. Count each

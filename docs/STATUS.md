@@ -1,10 +1,16 @@
 # Current status
 
-Roadmap: see [roadmap](../ROADMAP.md); `bun run cli roadmap --root .` recomputes it. All 16 milestones are complete for
+Roadmap: see [roadmap](../ROADMAP.md); `bun run cli roadmap --root .` recomputes it. All 17 milestones are complete for
 their declared scope.
 
-[M16](sessions/m16-worktrees.md) adds local worktree inventory and explicit, token-bound cleanup. GitHub responses were
-simulated. Existing installations need a reviewed update to receive the new orchestration instructions.
+[M17](sessions/m17-docs.md) reserves shared documents for the principal. Worker briefs identify protected paths and one
+task report. Use the [coordination procedure](USAGE.md#coordinate-shared-documents) before shared writes. Linked
+worktrees were tested locally. Separate clones still require remote base verification.
+
+[M16](sessions/m16-worktrees.md) adds local worktree inventory and explicit, token-bound cleanup. Three local
+installations received the updated skills from `8d7e28e`. Their dry runs retained all checkouts. See
+[inventory results and next steps](USAGE.md#inspect-worktrees-after-a-merge). Live GitHub reconciliation remains
+unverified.
 
 The [paired review experiment](sessions/review-pair.md) reduced reviewer tokens by 74.2% in the final run across four
 small synthetic cases with all verdicts correct. Whole-delivery savings remain unverified.

@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process';
 import * as fs from 'node:fs';
 import {tmpdir} from 'node:os';
 import {canonical, digest, SOURCE, type Document} from '../src/io';
+import {docsLock} from '../src/docs-lock';
 import {startup, worktrees} from '../src/worktrees';
 import {candidatePolicy} from '../src/verify';
 import {configuration} from '../src/lifecycle';
@@ -131,4 +132,62 @@ test('plain PR reconciliation requires exact GitHub merge evidence even for rewr
   const saved = JSON.parse(fs.readFileSync(file, 'utf8')).tasks[0];
   expect(saved.stage).toBe('pr-open');
   expect(saved.cleanup.mergeCommit).toBe(pr.merge_commit_sha);
+});
+
+test('three parallel task reports survive serialized consolidation and stale plans fail closed', () => {
+  const {root, parent, git} = fixture();
+  fs.mkdirSync(root + '/docs/sessions');
+  const status = root + '/docs/STATUS.md';
+  fs.writeFileSync(status, 'existing\n');
+  git('add', '.'); git('commit', '-qm', 'coordination');
+  const ids = ['one', 'two', 'three'];
+  const workers = ids.map(id => {
+    const dir = parent + '/' + id;
+    git('worktree', 'add', '-q', '-b', id, dir);
+    fs.mkdirSync(dir + '/docs/sessions');
+    fs.writeFileSync(dir + '/docs/sessions/' + id + '.md', id);
+    git('-C', dir, 'add', '.'); git('-C', dir, 'commit', '-qm', id);
+    return dir;
+  });
+  const initial = docsLock(root).revision;
+  for (const [i, id] of ids.entries()) {
+    git('merge', '--no-edit', id);
+    expect(() => docsLock(root, {owner: id, acquire: initial})).toThrow('stale-docs-version');
+    const {token} = docsLock(root, {owner: id, acquire: docsLock(root).revision});
+    const other = workers[i];
+    expect(docsLock(other).lock.owner).toBe(id);
+    expect(() => docsLock(other, {owner: 'other', acquire: docsLock(other).revision})).toThrow('docs-lock-busy');
+    expect(() => docsLock(other, {release: token})).toThrow('docs-lock-mismatch');
+    expect(docsLock(root, {check: token}).checked).toBe(true);
+    fs.appendFileSync(status, fs.readFileSync(root + '/docs/sessions/' + id + '.md', 'utf8') + '\n');
+    expect(() => docsLock(root, {check: token})).toThrow('stale-docs-version');
+    docsLock(root, {release: token});
+    git('commit', '-qam', 'status ' + id);
+  }
+  expect(fs.readFileSync(status, 'utf8')).toBe('existing\none\ntwo\nthree\n');
+  expect(fs.readdirSync(root + '/docs/sessions').sort()).toEqual(['one.md', 'three.md', 'two.md']);
+});
+
+test('docs lock pins base, index and map, serializes cleanup and requires exact recovery', () => {
+  const {root, dir, git, head, entry} = fixture();
+  git('merge', '--ff-only', head);
+  const cleanup = entry().token;
+  const start = () => docsLock(root, {owner: 'principal', acquire: docsLock(root).revision}).token;
+  const token = start();
+  expect(() => worktrees(root, false, cleanup)).toThrow('docs-lock-busy');
+  expect(fs.existsSync(dir)).toBe(true);
+  git('update-ref', 'refs/remotes/origin/main', head);
+  expect(() => docsLock(root, {check: token})).toThrow('stale-docs-version');
+  expect(() => docsLock(root, {recover: '0'.repeat(64)})).toThrow('docs-lock-mismatch');
+  expect(docsLock(dir, {recover: token}).recovered).toBe(true);
+  const second = start();
+  expect(() => docsLock(root, {release: token})).toThrow('docs-lock-mismatch');
+  fs.writeFileSync(root + '/REPO_GRAPH.md', 'new');
+  expect(() => docsLock(root, {check: second})).toThrow('stale-docs-version');
+  docsLock(root, {release: second});
+  const third = start();
+  git('add', 'REPO_GRAPH.md');
+  expect(() => docsLock(root, {check: third})).toThrow('stale-docs-version');
+  docsLock(root, {release: third});
+  expect(docsLock(root).lock).toBeNull();
 });
