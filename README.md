@@ -95,7 +95,9 @@ package scripts. Project-wide and scoped component policies combine through decl
 gates. `inspect` shows the resolved policy and its origins. See [composition](docs/COMPOSITION.md).
 
 The optional [JavaScript and TypeScript profile](profiles/README.md#javascript-and-typescript) adds selected Airbnb
-guidance to component briefs while retaining project formatting and lint rules.
+guidance to component briefs while retaining project formatting and lint rules. Separate
+[TypeScript and React profiles](profiles/README.md#typescript-and-react) include on-demand implementation guidance and
+review checklists.
 
 | Project shape   | Starting example                                                   | Adapt before adoption                                 |
 | --------------- | ------------------------------------------------------------------ | ----------------------------------------------------- |

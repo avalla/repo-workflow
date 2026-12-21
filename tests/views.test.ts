@@ -20,6 +20,34 @@ function run(root: string, ...args: string[]) {
   return {code: p.exitCode, text, value: JSON.parse(text)};
 }
 
+test('React and TypeScript guides install independently and stay outside inline briefs', () => {
+  const {root, config, save} = fixture('mixed-monorepo');
+  const select = (name: string, component: string) => config.components[component].profiles.push({
+    id: 'technology-' + name, version: '0.1.0', scope: 'component:' + component,
+  });
+  const brief = (name: string) => context(root, 'principal', undefined, ['apps/' + name + '/index.ts']);
+  const gates = brief('web').gates;
+  select('typescript', 'worker'); save(); apply(plan(root), root);
+  const docs = root + '/.repo-workflow/docs/';
+  expect(fs.existsSync(docs + 'TYPESCRIPT.md')).toBe(true);
+  expect(fs.existsSync(docs + 'REACT.md')).toBe(false);
+  const js = fixture('web');
+  js.config.components.main.stack = ['javascript'];
+  js.config.components.main.profiles.push({id: 'technology-react', version: '0.1.0', scope: 'component:main'});
+  js.save(); apply(plan(js.root), js.root);
+  expect(fs.existsSync(js.root + '/.repo-workflow/docs/REACT.md')).toBe(true);
+  expect(fs.existsSync(js.root + '/.repo-workflow/docs/TYPESCRIPT.md')).toBe(false);
+  select('typescript', 'web'); select('react', 'web'); save(); apply(plan(root, 'update'), root);
+  for (const file of ['TYPESCRIPT.md', 'REACT.md']) {
+    expect(fs.readFileSync(docs + file)).toEqual(fs.readFileSync(SOURCE + '/docs/' + file));
+    expect(JSON.stringify(brief('web').rules)).toContain(file);
+  }
+  expect(JSON.stringify(brief('worker').rules)).not.toContain('REACT.md');
+  expect(JSON.stringify(brief('web'))).not.toContain('Review changed behavior');
+  expect(brief('web').gates).toEqual(gates);
+  expect(plan(root, 'update').changes).toHaveLength(0);
+});
+
 test('Airbnb guidance is opt-in and scoped without changing gates', () => {
   const {root, config, save} = fixture('mixed-monorepo');
   const brief = (component: string) => context(root, 'principal', undefined, ['apps/' + component + '/index.ts']);

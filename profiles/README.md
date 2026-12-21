@@ -32,3 +32,13 @@ list empty. No preset enables it. The brief includes a short adaptation of the
 formatter, lint package or extra gate is required. Project rules determine formatting, module exports and TypeScript
 idioms. Review behavior before changing comparisons. For example, replacing `value == null` with `value === null` would
 stop matching `undefined`.
+
+## TypeScript and React
+
+Select `technology-typescript` v0.1.0 for components declaring `typescript` in their stack. Select `technology-react`
+v0.1.0 independently for React code, including JSX in JavaScript projects and shared UI packages. React selection is
+explicit because projects may label their stack by framework. Use the same component scope syntax as above.
+
+Each profile contributes a short rule and installs its own guide under `.repo-workflow/docs/`. Load the relevant
+implementation section on demand and use the review section for changed behavior. See
+[TypeScript](../docs/TYPESCRIPT.md) and [React](../docs/REACT.md). The guides add no gates or dependencies.

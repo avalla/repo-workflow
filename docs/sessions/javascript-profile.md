@@ -13,3 +13,9 @@ with their scopes. No project adoption, native agent benchmark or token savings 
 Local verification passed typecheck and all 68 tests across seven files. Roadmap validation returned 80/80 with no
 findings. Independent read-only review by `m10review` passed the profile (`de88a9b`) and tests (`b69519a`, `bc421f7`).
 The reviewer did not execute the suite. No remote CI or publication.
+
+## TypeScript and React, 2026-12-21
+
+Against `d13a0d0`, separate technology profiles install local guides during apply for reading on demand. The focused
+regression covers TypeScript alone, React with JavaScript alone, a React update, shared guide installation, brief
+isolation, stable gates and an empty repeat update. No token benchmark was run.

@@ -4,7 +4,8 @@ Run `bun run check` from the repository root. See [fixture coverage](fixtures/RE
 Run `bun test tests/verify.test.ts` for delivery verification. These tests create temporary local Git repositories with
 synthetic evidence and delete them on teardown. No remote, account or running CI service is required.
 
-Run `bun test tests/views.test.ts -t Airbnb` for component scope, unchanged gates and repeat updates.
+Run `bun test tests/views.test.ts -t Airbnb` for component scope, unchanged gates and repeat updates. Run
+`bun test tests/views.test.ts -t "React and TypeScript"` for independent guide installation and brief isolation.
 
 Run `bun test --timeout 120000 tests/views.test.ts -t adaptive` to check optional routing, mixed and ambiguous scope,
 policy drift and preservation of required gates in all role briefs.

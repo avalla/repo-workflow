@@ -3,7 +3,7 @@
 - `core/`: shared authority, evidence and workflows.
 - `schemas/`: configuration, profile, preset, lock, evidence and task-ledger contracts.
 - `profiles/`, `presets/`: representative modules and pinned selections. The [profile guide](profiles/README.md)
-  documents opt-in JavaScript and TypeScript guidance.
+  documents opt-in JavaScript, [TypeScript](docs/TYPESCRIPT.md) and [React](docs/REACT.md) guidance.
 - `skills/`: canonical bounded procedures, loaded individually. `security-assessment` owns security assessment;
   `technical-assessment` owns technical health assessment; `review-change` owns independent candidate review;
   `external-review` owns configured external (Codex) review. `orchestrate-delivery` owns principal/worker planning,

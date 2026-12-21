@@ -1,0 +1,26 @@
+{
+  "id": "technology-react",
+  "version": "0.1.0",
+  "kind": "technology",
+  "applicability": {
+    "surfaces": [],
+    "stacks": [],
+    "layouts": []
+  },
+  "requires": [],
+  "conflicts": [],
+  "files": [],
+  "policy": {
+    "invariants": [
+      "React files only: keep renders pure, preserve Hook order and derive values during render. Use Effects for external synchronization. Follow local conventions. See .repo-workflow/docs/REACT.md for details and review."
+    ],
+    "verification": [],
+    "references": [
+      "docs/REACT.md"
+    ],
+    "skills": [],
+    "prerequisites": [],
+    "resources": []
+  },
+  "provenance": "local-extension"
+}

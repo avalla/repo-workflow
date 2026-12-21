@@ -1,0 +1,28 @@
+{
+  "id": "technology-typescript",
+  "version": "0.1.0",
+  "kind": "technology",
+  "applicability": {
+    "surfaces": [],
+    "stacks": [
+      "typescript"
+    ],
+    "layouts": []
+  },
+  "requires": [],
+  "conflicts": [],
+  "files": [],
+  "policy": {
+    "invariants": [
+      "TypeScript: narrow unknown inputs, model alternatives explicitly and avoid unchecked assertions. Preserve project strictness. See .repo-workflow/docs/TYPESCRIPT.md for details and review."
+    ],
+    "verification": [],
+    "references": [
+      "docs/TYPESCRIPT.md"
+    ],
+    "skills": [],
+    "prerequisites": [],
+    "resources": []
+  },
+  "provenance": "local-extension"
+}
